@@ -1,18 +1,58 @@
-import { Settings } from 'lucide-react';
-import { EmptyState } from '../../components/EmptyState.tsx';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { ChevronRight, LogOut, RefreshCw, Smartphone, Users } from 'lucide-react';
+import { Link } from 'react-router';
+import { paths } from '../../app/paths.ts';
+import { signOut, useMe } from '../../app/session.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
-import { t } from '../../i18n/index.ts';
+import { Badge, Button, Card } from '../../components/ui.tsx';
+import { db } from '../../data/db.ts';
+import { label, t } from '../../i18n/index.ts';
 
-// Settings, office, staff, import/export and admin entries arrive in M2, M7 and M9
 export function MorePage() {
+  const { profile, office, email } = useMe();
+  const waiting = useLiveQuery(() => db.outbox.count(), []);
+  const links = [
+    { to: paths.team, icon: Users, text: t('more.team') },
+    {
+      to: paths.sync,
+      icon: RefreshCw,
+      text: t('more.sync'),
+      badge: waiting ? String(waiting) : null,
+    },
+    { to: paths.diagnostics, icon: Smartphone, text: t('more.diagnostics') },
+  ];
   return (
     <>
       <PageHeader title={t('pages.more.title')} />
-      <EmptyState
-        icon={Settings}
-        title={t('pages.more.emptyTitle')}
-        text={t('pages.more.emptyText')}
-      />
+      <div className="space-y-4 px-4">
+        <Card className="space-y-1">
+          <p className="text-lg font-semibold text-brand-900">{profile.name}</p>
+          <p className="text-sm text-slate-600">{email}</p>
+          <p className="flex flex-wrap items-center gap-2 pt-1 text-sm">
+            <Badge tone="brand">{label('roles', profile.role)}</Badge>
+            {office && <span className="font-medium text-slate-800">{office.name}</span>}
+            {office && <Badge>{label('plans', office.plan_id)}</Badge>}
+          </p>
+        </Card>
+        <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+          {links.map(({ to, icon: Icon, text, badge }) => (
+            <li key={to}>
+              <Link
+                to={to}
+                className="flex min-h-14 items-center gap-3 px-4 font-medium text-brand-900 hover:bg-slate-50"
+              >
+                <Icon className="size-5 text-brand-700" aria-hidden="true" />
+                <span className="flex-1">{text}</span>
+                {badge && <Badge tone="accent">{badge}</Badge>}
+                <ChevronRight className="size-5 text-slate-400" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Button variant="secondary" icon={LogOut} className="w-full" onClick={() => void signOut()}>
+          {t('more.signOut')}
+        </Button>
+      </div>
     </>
   );
 }

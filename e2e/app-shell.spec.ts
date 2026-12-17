@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './support.ts';
 import tr from '../apps/web/src/i18n/tr.json' with { type: 'json' };
 
 const tabs = [
@@ -9,7 +9,7 @@ const tabs = [
   { label: tr.nav.more, path: '/daha-fazla', title: tr.pages.more.title },
 ];
 
-test('opens on the Today tab with the product name', async ({ page }) => {
+test('opens on the Today tab with the product name', async ({ page, user: _user }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/bugun$/);
   await expect(page).toHaveTitle(tr.app.name);
@@ -17,7 +17,7 @@ test('opens on the Today tab with the product name', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(tr.pages.today.title);
 });
 
-test('switches between the five tabs from the bottom nav', async ({ page }) => {
+test('switches between the five tabs from the bottom nav', async ({ page, user: _user }) => {
   await page.goto('/bugun');
   const nav = page.getByRole('navigation', { name: tr.nav.label });
 
@@ -32,7 +32,10 @@ test('switches between the five tabs from the bottom nav', async ({ page }) => {
   }
 });
 
-test('create menu opens with four options and closes with Escape', async ({ page }) => {
+test('create menu opens with four options and closes with Escape', async ({
+  page,
+  user: _user,
+}) => {
   await page.goto('/bugun');
   const openButton = page.getByRole('button', { name: tr.create.open });
   const dialog = page.getByRole('dialog', { name: tr.create.title });
@@ -48,7 +51,10 @@ test('create menu opens with four options and closes with Escape', async ({ page
 });
 
 // Safari does not focus buttons on mouse or touch, so focus return is a keyboard-user contract
-test('create menu returns focus to its button for keyboard users', async ({ page }) => {
+test('create menu returns focus to its button for keyboard users', async ({
+  page,
+  user: _user,
+}) => {
   await page.goto('/bugun');
   const openButton = page.getByRole('button', { name: tr.create.open });
   const dialog = page.getByRole('dialog', { name: tr.create.title });
@@ -62,7 +68,7 @@ test('create menu returns focus to its button for keyboard users', async ({ page
   await expect(openButton).toBeFocused();
 });
 
-test('create menu closes from its close button', async ({ page }) => {
+test('create menu closes from its close button', async ({ page, user: _user }) => {
   await page.goto('/bugun');
   await page.getByRole('button', { name: tr.create.open }).click();
   const dialog = page.getByRole('dialog', { name: tr.create.title });
@@ -70,7 +76,10 @@ test('create menu closes from its close button', async ({ page }) => {
   await expect(dialog).toBeHidden();
 });
 
-test('unknown address shows the not-found screen with a way back', async ({ page }) => {
+test('unknown address shows the not-found screen with a way back', async ({
+  page,
+  user: _user,
+}) => {
   await page.goto('/boyle-bir-sayfa-yok');
   await expect(page.getByRole('heading', { name: tr.errors.notFound })).toBeVisible();
   await page.getByRole('link', { name: tr.errors.goHome }).click();

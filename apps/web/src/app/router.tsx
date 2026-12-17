@@ -1,10 +1,24 @@
 import { createBrowserRouter, Navigate } from 'react-router';
+import { InvitePage } from '../features/auth/InvitePage.tsx';
 import { AppShell } from './AppShell.tsx';
 import { paths } from './paths.ts';
 import { RouteError } from './RouteError.tsx';
+import { screens } from './screens.ts';
 
-// Each tab is lazy-loaded so the initial bundle stays within the PRD §12 budget (≤ 250 KB gzip)
 export const router = createBrowserRouter([
+  {
+    path: paths.invite,
+    errorElement: <RouteError />,
+    Component: InvitePage,
+  },
+  // Device check works before sign-in (ADR-0002)
+  {
+    path: paths.diagnostics,
+    errorElement: <RouteError />,
+    lazy: async () => ({
+      Component: (await import('../features/diagnostics/DiagnosticsPage.tsx')).DiagnosticsPage,
+    }),
+  },
   {
     element: <AppShell />,
     errorElement: <RouteError />,
@@ -16,40 +30,71 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to={paths.today} replace /> },
           {
             path: paths.today,
-            lazy: async () => ({
-              Component: (await import('../features/today/TodayPage.tsx')).TodayPage,
-            }),
+            lazy: screens.today,
           },
           {
             path: paths.query,
-            lazy: async () => ({
-              Component: (await import('../features/query/QueryPage.tsx')).QueryPage,
-            }),
+            lazy: screens.query,
           },
           {
             path: paths.portfolio,
-            lazy: async () => ({
-              Component: (await import('../features/properties/PortfolioPage.tsx')).PortfolioPage,
-            }),
+            lazy: screens.portfolio,
+          },
+          {
+            path: paths.propertyNew,
+            lazy: screens.propertyForm,
+          },
+          {
+            path: '/portfoy/:id',
+            lazy: screens.propertyDetail,
+          },
+          {
+            path: '/portfoy/:id/duzenle',
+            lazy: screens.propertyForm,
           },
           {
             path: paths.customers,
-            lazy: async () => ({
-              Component: (await import('../features/persons/CustomersPage.tsx')).CustomersPage,
-            }),
+            lazy: screens.customers,
+          },
+          {
+            path: paths.personNew,
+            lazy: screens.personForm,
+          },
+          {
+            path: '/musteriler/:id',
+            lazy: screens.personDetail,
+          },
+          {
+            path: '/musteriler/:id/duzenle',
+            lazy: screens.personForm,
+          },
+          {
+            path: paths.requestNew,
+            lazy: screens.requestForm,
+          },
+          {
+            path: '/talepler/:id',
+            lazy: screens.requestDetail,
+          },
+          {
+            path: '/talepler/:id/duzenle',
+            lazy: screens.requestForm,
+          },
+          {
+            path: paths.noteNew,
+            lazy: screens.contactNote,
           },
           {
             path: paths.more,
-            lazy: async () => ({
-              Component: (await import('../features/more/MorePage.tsx')).MorePage,
-            }),
+            lazy: screens.more,
           },
           {
-            path: paths.diagnostics,
-            lazy: async () => ({
-              Component: (await import('../features/diagnostics/DiagnosticsPage.tsx'))
-                .DiagnosticsPage,
-            }),
+            path: paths.team,
+            lazy: screens.team,
+          },
+          {
+            path: paths.sync,
+            lazy: screens.sync,
           },
           {
             path: '*',

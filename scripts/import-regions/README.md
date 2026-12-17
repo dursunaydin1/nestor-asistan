@@ -1,6 +1,6 @@
 # Bölge verisi içe aktarma
 
-İl / ilçe / mahalle kaynağını (F0-8) SQL seed dosyasına çevirir. Gerçek kaynak ve lisans F0-8'de seçilir; seed M1 adım 3'te üretilir.
+İl / ilçe / mahalle kaynağını (F0-8) SQL seed dosyasına çevirir. Gerçek kaynak ve lisans F0-8'de seçilir; tablolar M1 adım 3 ile geldi (`provinces`, `districts`, `neighborhoods`); çıktı tekrar çalıştırılabilir, aynı kodlu satırların adı güncellenir.
 
 ```sh
 pnpm regions:import <girdi.csv> <çıktı.sql> [--force]

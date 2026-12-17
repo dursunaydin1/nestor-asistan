@@ -8,21 +8,24 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useRef } from 'react';
+import { useNavigate } from 'react-router';
+import { paths } from './paths.ts';
 import { t, type MessageKey } from '../i18n/index.ts';
 
-type CreateAction = { id: string; label: MessageKey; icon: LucideIcon };
+type CreateAction = { id: string; label: MessageKey; icon: LucideIcon; to: string };
 
-// PRD §12.1: Mülk / Kişi / Talep / Görüşme notu. Forms arrive in M3 and M4.
+// PRD §12.1: Mülk / Kişi / Talep / Görüşme notu
 const actions: CreateAction[] = [
-  { id: 'property', label: 'create.property', icon: Building2 },
-  { id: 'person', label: 'create.person', icon: UserPlus },
-  { id: 'request', label: 'create.request', icon: ClipboardList },
-  { id: 'note', label: 'create.note', icon: MessageSquareText },
+  { id: 'property', label: 'create.property', icon: Building2, to: paths.propertyNew },
+  { id: 'person', label: 'create.person', icon: UserPlus, to: paths.personNew },
+  { id: 'request', label: 'create.request', icon: ClipboardList, to: paths.requestNew },
+  { id: 'note', label: 'create.note', icon: MessageSquareText, to: paths.noteNew },
 ];
 
 // Native <dialog> gives a focus trap, Escape to close and focus return for free (iOS 15.4+)
 export function CreateMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const navigate = useNavigate();
   const close = () => dialogRef.current?.close();
 
   return (
@@ -60,11 +63,14 @@ export function CreateMenu() {
             </button>
           </div>
           <ul className="grid grid-cols-2 gap-3">
-            {actions.map(({ id, label, icon: Icon }) => (
+            {actions.map(({ id, label, icon: Icon, to }) => (
               <li key={id}>
                 <button
                   type="button"
-                  onClick={close}
+                  onClick={() => {
+                    close();
+                    void navigate(to);
+                  }}
                   className="flex w-full flex-col items-center gap-2 rounded-2xl border border-slate-200 px-3 py-5 font-medium text-brand-900 transition hover:border-brand-200 hover:bg-brand-50 active:scale-[0.98]"
                 >
                   <span className="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-700">

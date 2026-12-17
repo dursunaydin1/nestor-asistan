@@ -3,8 +3,26 @@ export const paths = {
   today: '/bugun',
   query: '/sorgula',
   portfolio: '/portfoy',
+  propertyNew: '/portfoy/yeni',
   customers: '/musteriler',
+  personNew: '/musteriler/yeni',
+  requestNew: '/talepler/yeni',
+  noteNew: '/gorusme/yeni',
   more: '/daha-fazla',
+  team: '/daha-fazla/ekip',
+  sync: '/daha-fazla/senkron',
+  invite: '/davet',
   // Not linked from the UI; used to check device capabilities (M0 step 8, ADR-0002)
   diagnostics: '/tani',
 } as const;
+
+export const to = {
+  property: (id: string) => `/portfoy/${id}`,
+  propertyEdit: (id: string) => `/portfoy/${id}/duzenle`,
+  person: (id: string) => `/musteriler/${id}`,
+  personEdit: (id: string) => `/musteriler/${id}/duzenle`,
+  request: (id: string) => `/talepler/${id}`,
+  requestEdit: (id: string) => `/talepler/${id}/duzenle`,
+  requestFor: (personId: string) => `/talepler/yeni?kisi=${personId}`,
+  noteFor: (personId: string) => `/gorusme/yeni?kisi=${personId}`,
+};
