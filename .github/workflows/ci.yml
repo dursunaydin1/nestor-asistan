@@ -44,6 +44,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium webkit
+      # Tests sign in against a throwaway local stack (database, auth, REST) with its
+      # well-known demo keys; nothing here reaches the cloud projects (ADR-0003)
+      - run: >-
+          pnpm exec supabase start
+          -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
       - run: pnpm test:e2e
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
