@@ -94,10 +94,12 @@ async function push(gen: number): Promise<number> {
   // A previous run may have stopped mid-request (tab closed); those entries go back in the queue
   check(gen);
   await db.outbox.where('status').equals('sending').modify({ status: 'pending' });
-  const queued = await db.outbox.where('status').equals('pending').primaryKeys();
+  const queued = (await db.outbox.where('status').equals('pending').primaryKeys())
+    .filter((key): key is number => typeof key === 'number')
+    .sort((a, b) => a - b);
   let pushed = 0;
 
-  for (const seq of queued.sort((a, b) => a - b)) {
+  for (const seq of queued) {
     // Claim and read in one step: what is sent is exactly what is frozen (see write.ts)
     check(gen);
     const entry = await db.transaction('rw', db.outbox, async () => {
