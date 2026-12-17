@@ -92,6 +92,8 @@ export async function discardWrite(seq: number): Promise<void> {
     if (entry.op === 'insert' && !local?.version) {
       await sameRow.delete();
       await table(entry.table).delete(entry.rowId);
+      // The id may still exist on the server (another device created it): re-pull to restore it
+      await db.meta.delete(`cursor:${entry.table}`);
       return;
     }
     await db.outbox.delete(seq);

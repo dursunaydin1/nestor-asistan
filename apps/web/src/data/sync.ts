@@ -93,7 +93,8 @@ async function refreshProfile(userId: string, gen: number): Promise<Profile | nu
 async function push(gen: number): Promise<number> {
   // A previous run may have stopped mid-request (tab closed); those entries go back in the queue
   check(gen);
-  await db.outbox.where('status').equals('sending').modify({ status: 'pending' });
+  // An entry left in flight may already have reached the server: retry it as attempted
+  await db.outbox.where('status').equals('sending').modify({ status: 'pending', attempted: true });
   const queued = (await db.outbox.where('status').equals('pending').primaryKeys())
     .filter((key): key is number => typeof key === 'number')
     .sort((a, b) => a - b);

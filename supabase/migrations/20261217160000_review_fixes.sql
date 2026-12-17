@@ -153,11 +153,17 @@ create trigger guard_anonymized before insert on public.property_owners
 -- 3. required_features
 -- ---------------------------------------------------------------------------------------------
 
--- not valid: existing rows are not rechecked (the engine ignores a bad value anyway)
+-- Drop malformed legacy values first, so later updates of old rows (e.g. the nightly cleanup)
+-- never trip the check; valid arrays stay as they are
+update public.requests
+   set preferences = preferences - 'required_features'
+ where preferences ? 'required_features'
+   and jsonb_typeof(preferences -> 'required_features') <> 'array';
+
 alter table public.requests add constraint requests_required_features_array check (
   not (preferences ? 'required_features')
   or jsonb_typeof(preferences -> 'required_features') = 'array'
-) not valid;
+);
 
 create or replace function app.match_pairs(
   p_org_id uuid,

@@ -2,7 +2,7 @@
 -- the matcher survives a bad stored value. All data is synthetic and rolled back. CI only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('a1000000-0000-0000-0000-000000000000', 'a1@example.test');
@@ -65,7 +65,13 @@ select lives_ok(
 );
 reset role;
 
--- A bad value already stored (the check is not retroactive) does not break matching
+-- The migration cleaned legacy values, so the check holds for every row (old rows stay updatable)
+select ok(
+  (select convalidated from pg_constraint where conname = 'requests_required_features_array'),
+  'the required_features check is validated for existing rows'
+);
+
+-- A bad value written before the check existed does not break matching
 alter table public.requests drop constraint requests_required_features_array;
 update public.requests set preferences = '{"required_features": null}'
 where id = '5a200000-0000-0000-0000-000000000000';
