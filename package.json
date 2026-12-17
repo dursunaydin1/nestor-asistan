@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "test:rls": "supabase test db",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check:fast": "pnpm typecheck && pnpm lint && pnpm format:check"
   },
   "devDependencies": {
     "@app/shared": "workspace:*",

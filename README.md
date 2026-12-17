@@ -24,6 +24,10 @@ nestor-asistan/
   e2e/               # Playwright
 ```
 
+## Test
+
+Hangi değişiklikte hangi testin çalıştırılacağı: [TESTING.md](TESTING.md).
+
 ## Kurulum
 
 M0 tamamlanınca eklenecek (Node LTS, pnpm, Supabase CLI).
