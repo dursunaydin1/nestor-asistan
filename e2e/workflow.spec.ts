@@ -102,7 +102,7 @@ test('keeps working offline and sends the writes when back online', async ({
   await page.goto('/musteriler');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(tr.pages.customers.title);
   // The app loads every screen in the background once idle, so they open offline too
-  await page.waitForLoadState('networkidle');
+  await expect(page.locator('html')).toHaveAttribute('data-screens', 'ready', { timeout: 15_000 });
 
   await context.setOffline(true);
   await page.evaluate(() => window.dispatchEvent(new Event('offline')));

@@ -49,8 +49,12 @@ export function prefetchScreens() {
   if (prefetched || typeof window === 'undefined') return;
   prefetched = true;
   const run = () => {
-    for (const load of Object.values(screens)) void load().catch(() => {});
+    void Promise.allSettled(Object.values(screens).map((load) => load())).then(() => {
+      // Lets tests (and diagnostics) know the app can now open every screen offline
+      document.documentElement.dataset.screens = 'ready';
+    });
   };
+  // Safari has no requestIdleCallback
   if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 3000 });
   else setTimeout(run, 1500);
 }
