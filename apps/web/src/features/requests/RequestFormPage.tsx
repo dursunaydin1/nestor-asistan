@@ -10,6 +10,7 @@ import {
   type PaymentMethod,
   type PropertyKind,
   type RequestStatus,
+  type RequestValues,
   type Transaction,
   type Urgency,
 } from '@app/shared';
@@ -118,6 +119,10 @@ function RequestForm({
     status: (initial?.status ?? 'active') as RequestStatus,
   });
   const [regions, setRegions] = useState<(RegionPath & { id?: string })[]>(initialRegions);
+  // What the form opened with: saving applies only the user's own additions and removals, so a
+  // region that sync brings in meanwhile is neither removed nor added twice
+  const [baseline] = useState(initialRegions);
+  const [saving, setSaving] = useState(false);
   const [picking, setPicking] = useState<RegionPath>({
     province_id: null,
     district_id: null,
@@ -163,29 +168,44 @@ function RequestForm({
       setErrors(fieldErrors(parsed.error));
       return;
     }
+    if (saving) return;
+    setSaving(true);
+    try {
+      await save(parsed.data);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function save(data: RequestValues) {
     let requestId = initial?.id;
     if (requestId) {
       // A request's person is fixed (no update grant on person_id)
-      const editable: Partial<typeof parsed.data> = { ...parsed.data };
+      const editable: Partial<RequestValues> = { ...data };
       delete editable.person_id;
       await updateRow('requests', requestId, editable);
     } else {
-      requestId = await insertRow('requests', parsed.data, { owner_id: person?.owner_id });
+      requestId = await insertRow('requests', data, { owner_id: person?.owner_id });
     }
     // Regions are replaced, never edited (request_regions update grant is deleted_at only)
     const key = (r: RegionPath) => `${r.province_id}/${r.district_id}/${r.neighborhood_id}`;
     const wanted = new Set(regions.map(key));
-    for (const old of initialRegions)
-      if (!wanted.has(key(old))) await deleteRow('request_regions', old.id);
-    const had = new Set(initialRegions.map(key));
+    const live = new Map(initialRegions.map((r) => [key(r), r.id]));
+    // Additions go first: between the two writes the server then sees the old and new regions
+    // together, never an empty set, which would mean "anywhere" to the matcher
+    const had = new Set(baseline.map(key));
     for (const region of regions) {
-      if (had.has(key(region))) continue;
+      if (had.has(key(region)) || live.has(key(region))) continue;
       await insertRow('request_regions', {
         request_id: requestId,
         province_id: region.province_id,
         district_id: region.district_id,
         neighborhood_id: region.neighborhood_id,
       });
+    }
+    for (const old of baseline) {
+      const id = live.get(key(old));
+      if (!wanted.has(key(old)) && id) await deleteRow('request_regions', id);
     }
     void navigate(to.request(requestId), { replace: true });
   }
@@ -312,8 +332,8 @@ function RequestForm({
           <Button variant="secondary" className="flex-1" onClick={() => void navigate(-1)}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" className="flex-1">
-            {t('common.save')}
+          <Button type="submit" className="flex-1" disabled={saving}>
+            {saving ? t('common.wait') : t('common.save')}
           </Button>
         </div>
       </form>

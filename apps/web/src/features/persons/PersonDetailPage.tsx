@@ -16,7 +16,15 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { to } from '../../app/paths.ts';
 import { useMe } from '../../app/session.tsx';
-import { Badge, Button, Card, SelectInput, TextArea, TextInput } from '../../components/ui.tsx';
+import {
+  Badge,
+  Button,
+  Card,
+  Notice,
+  SelectInput,
+  TextArea,
+  TextInput,
+} from '../../components/ui.tsx';
 import { db, type Person } from '../../data/db.ts';
 import { deleteRow, insertRow, updateRow } from '../../data/write.ts';
 import { formatDate, formatDateTime, formatMoney, label, t } from '../../i18n/index.ts';
@@ -37,6 +45,17 @@ export function PersonDetailPage() {
   const members = useMembers();
   const person = useLiveQuery(() => db.persons.get(id), [id]);
   if (!person) return null;
+  // FR-PER-06: an anonymised person is kept for statistics only and cannot be changed
+  if (person.anonymized_at) {
+    return (
+      <>
+        <PageTop title={t('person.anonymized')} />
+        <div className="px-4">
+          <Notice>{t('person.anonymizedNotice')}</Notice>
+        </div>
+      </>
+    );
+  }
 
   const whatsapp = person.phone1_e164?.replace('+', '');
   async function remove() {

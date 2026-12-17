@@ -93,6 +93,8 @@ export type OutboxEntry = {
   // Sent as x-op-id so a retry whose first attempt landed is skipped by the server (ADR-0001)
   opId: string;
   status: OutboxStatus;
+  // Sent at least once: its payload and op id are frozen, later edits get an entry of their own
+  attempted?: boolean;
   problem?: string;
   error?: string;
   queuedAt: string;

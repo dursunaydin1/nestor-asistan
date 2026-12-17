@@ -43,7 +43,8 @@ export async function insertRow(
 }
 
 // Edit: only changed columns are queued. A change to a row whose write has not left yet is
-// folded into that entry, so the server sees one write.
+// folded into that entry, so the server sees one write. An entry that was sent once keeps its
+// payload: the server may already have claimed its op id, and a folded edit would be skipped.
 export async function updateRow(name: SyncedTable, id: string, values: Writable): Promise<void> {
   await db.transaction('rw', table(name), db.outbox, async () => {
     const current = await table(name).get(id);
@@ -55,7 +56,7 @@ export async function updateRow(name: SyncedTable, id: string, values: Writable)
     const waiting = await db.outbox
       .where('[table+rowId]')
       .equals([name, id])
-      .filter((entry) => entry.status === 'pending')
+      .filter((entry) => entry.status === 'pending' && !entry.attempted)
       .last();
     if (waiting?.seq !== undefined) {
       await db.outbox.update(waiting.seq, { values: { ...waiting.values, ...changed } });
@@ -80,23 +81,29 @@ export function deleteRow(name: SyncedTable, id: string): Promise<void> {
   return updateRow(name, id, { deleted_at: new Date().toISOString() });
 }
 
-// A rejected write the user gives up on: drop it and let the next pull restore the server copy
+// A rejected write the user gives up on: drop it and let the next pull restore the server copy.
+// A rejected insert never existed on the server, so the row and every later edit of it go too.
 export async function discardWrite(seq: number): Promise<void> {
   const entry = await db.outbox.get(seq);
   if (!entry) return;
   await db.transaction('rw', db.outbox, table(entry.table), db.meta, async () => {
+    const sameRow = db.outbox.where('[table+rowId]').equals([entry.table, entry.rowId]);
+    const local = await table(entry.table).get(entry.rowId);
+    if (entry.op === 'insert' && !local?.version) {
+      await sameRow.delete();
+      await table(entry.table).delete(entry.rowId);
+      // The id may still exist on the server (another device created it): re-pull to restore it
+      await db.meta.delete(`cursor:${entry.table}`);
+      return;
+    }
     await db.outbox.delete(seq);
-    const others = await db.outbox
-      .where('[table+rowId]')
-      .equals([entry.table, entry.rowId])
-      .count();
-    if (others === 0) {
-      const local = await table(entry.table).get(entry.rowId);
+    if ((await sameRow.count()) === 0) {
       // Never seen by the server: nothing to restore
       if (!local || !local.version) await table(entry.table).delete(entry.rowId);
       else await table(entry.table).update(entry.rowId, { version: -1 });
     }
-    // Force a full re-pull of this table so the server copy comes back
+    // Force a full re-pull of this table so the server copy comes back (a pull already running
+    // sees the reset and leaves it in place, see sync.ts)
     await db.meta.delete(`cursor:${entry.table}`);
   });
   requestSync();

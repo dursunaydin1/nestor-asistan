@@ -27,7 +27,7 @@ import { db, type Property, type PropertyPrivate } from '../../data/db.ts';
 import { insertRow, updateRow } from '../../data/write.ts';
 import { label, t } from '../../i18n/index.ts';
 import { roomOptions } from '../requests/RequestFormPage.tsx';
-import { fieldErrors, num, numText, type FieldErrors } from '../shared/forms.ts';
+import { fieldErrors, num, numText, onlyFields, type FieldErrors } from '../shared/forms.ts';
 import { PageTop } from '../shared/PageTop.tsx';
 import { RegionPicker } from '../shared/RegionPicker.tsx';
 import type { RegionPath } from '../shared/regions.ts';
@@ -94,6 +94,7 @@ function PropertyForm({
     commission_seller_rate: numText(initialPrivate?.commission_seller_rate),
   });
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [saving, setSaving] = useState(false);
   const set = <K extends keyof typeof values>(key: K, value: (typeof values)[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
@@ -112,7 +113,7 @@ function PropertyForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
     const priced = (tx: Transaction[], ...need: Transaction[]) => need.some((n) => tx.includes(n));
-    const parsed = propertySchema.safeParse({
+    const input = {
       kind: values.kind,
       transactions: values.transactions,
       price_sale: priced(values.transactions, 'sale') ? num(values.price_sale) : null,
@@ -130,14 +131,16 @@ function PropertyForm({
       floor: values.kind === 'land' || values.kind === 'agricultural' ? null : num(values.floor),
       details: detailPayload(),
       ...region,
-    });
-    const parsedPrivate = propertyPrivateSchema.safeParse({
+    };
+    const privateInput = {
       min_price_sale: num(secret.min_price_sale),
       min_price_rent: num(secret.min_price_rent),
       negotiation_note: secret.negotiation_note,
       commission_buyer_rate: num(secret.commission_buyer_rate),
       commission_seller_rate: num(secret.commission_seller_rate),
-    });
+    };
+    const parsed = propertySchema.safeParse(input);
+    const parsedPrivate = propertyPrivateSchema.safeParse(privateInput);
     const nextErrors = {
       ...(parsed.success ? {} : fieldErrors(parsed.error)),
       ...(parsedPrivate.success
@@ -147,19 +150,34 @@ function PropertyForm({
           )),
     };
     setErrors(nextErrors);
-    if (!parsed.success || !parsedPrivate.success) return;
+    if (!parsed.success || !parsedPrivate.success || saving) return;
 
-    const row = { ...parsed.data, completeness: completeness(parsed.data) };
-    let propertyId = initial?.id;
-    if (propertyId) await updateRow('properties', propertyId, row);
-    else propertyId = await insertRow('properties', row, { agent_id: profile.id, code: null });
+    setSaving(true);
+    try {
+      const row = { ...parsed.data, completeness: completeness(parsed.data) };
+      let propertyId = initial?.id;
+      // Edits send only what the form shows: columns it leaves out keep their stored values
+      if (propertyId)
+        await updateRow('properties', propertyId, {
+          ...onlyFields(parsed.data, input),
+          completeness: row.completeness,
+        });
+      else propertyId = await insertRow('properties', row, { agent_id: profile.id, code: null });
 
-    const hasSecret = Object.values(parsedPrivate.data).some((value) => value !== null);
-    if (initialPrivate) await updateRow('property_private', propertyId, parsedPrivate.data);
-    else if (hasSecret)
-      await insertRow('property_private', { ...parsedPrivate.data, id: propertyId });
+      const hasSecret = Object.values(parsedPrivate.data).some((value) => value !== null);
+      if (initialPrivate)
+        await updateRow(
+          'property_private',
+          propertyId,
+          onlyFields(parsedPrivate.data, privateInput),
+        );
+      else if (hasSecret)
+        await insertRow('property_private', { ...parsedPrivate.data, id: propertyId });
 
-    void navigate(to.property(propertyId), { replace: true });
+      void navigate(to.property(propertyId), { replace: true });
+    } finally {
+      setSaving(false);
+    }
   }
 
   if (!canEdit) {
@@ -410,8 +428,8 @@ function PropertyForm({
           <Button variant="secondary" className="flex-1" onClick={() => void navigate(-1)}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" className="flex-1">
-            {t('common.save')}
+          <Button type="submit" className="flex-1" disabled={saving}>
+            {saving ? t('common.wait') : t('common.save')}
           </Button>
         </div>
       </form>

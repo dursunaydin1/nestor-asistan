@@ -176,7 +176,9 @@
     "join": "{office} ofisine davet edildiniz.",
     "accept": "Daveti kabul et",
     "invalid": "Bu davet geçersiz, kullanılmış ya da süresi dolmuş.",
-    "wrongEmail": "Bu davet başka bir e-posta adresine gönderilmiş. O adresle giriş yapın."
+    "wrongEmail": "Bu davet başka bir e-posta adresine gönderilmiş. O adresle giriş yapın.",
+    "switchAccount": "Başka bir hesapla giriş yap",
+    "dismiss": "Daveti kapat"
   },
   "sync": {
     "title": "Senkronizasyon",
@@ -219,7 +221,9 @@
     "sync": "Senkronizasyon",
     "diagnostics": "Cihaz testi",
     "role": "Rol",
-    "usage": "Kullanım"
+    "usage": "Kullanım",
+    "signOutUnsent": "{n} kayıt henüz sunucuya gönderilmedi. Çıkış yaparsanız bu kayıtlar bu cihazdan silinir ve geri getirilemez. Yine de çıkılsın mı?",
+    "signOutFailed": "Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin."
   },
   "team": {
     "title": "Ekip",
@@ -284,7 +288,8 @@
     "history": "Durum geçmişi",
     "anonymized": "Silinmiş kişi",
     "ownedProperties": "Sahibi olduğu mülkler",
-    "owner": "Sorumlu"
+    "owner": "Sorumlu",
+    "anonymizedNotice": "Bu kişi silindi ve kişisel bilgileri kaldırıldı. Kayıt değiştirilemez."
   },
   "personRoles": {
     "owner": "Mal sahibi",
