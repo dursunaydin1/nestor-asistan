@@ -223,7 +223,8 @@
     "role": "Rol",
     "usage": "Kullanım",
     "signOutUnsent": "{n} kayıt henüz sunucuya gönderilmedi. Çıkış yaparsanız bu kayıtlar bu cihazdan silinir ve geri getirilemez. Yine de çıkılsın mı?",
-    "signOutFailed": "Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin."
+    "signOutFailed": "Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "notifications": "Bildirimler"
   },
   "team": {
     "title": "Ekip",
@@ -572,5 +573,19 @@
     "results": "{n} sonuç",
     "noResults": "Bu ölçütlere uyan mülk yok. Ölçütleri genişletmeyi deneyin.",
     "onlyActive": "Yalnızca aktif ilanlar"
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "emptyTitle": "Bildirim yok",
+    "emptyText": "Yeni eşleşmeler ve ofisten uyarılar burada görünür.",
+    "offline": "Bildirimler yalnızca internet bağlantısı varken görüntülenebilir.",
+    "new": "Yeni",
+    "match": "{property}, {person} için açtığınız taleple eşleşti.",
+    "propertyMatch": "{property} portföyünüz bir müşteri talebiyle eşleşti.",
+    "phoneConflict": "{by}, {owner} adlı danışmanın kayıtlı müşterisinin telefon numarasını eklemek istedi.",
+    "other": "Yeni bir bildiriminiz var.",
+    "aProperty": "Bir portföy",
+    "aColleague": "Bir ekip arkadaşı",
+    "aClient": "müşteriniz"
   }
 }

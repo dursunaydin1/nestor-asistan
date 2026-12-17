@@ -97,6 +97,10 @@ export const router = createBrowserRouter([
             lazy: screens.sync,
           },
           {
+            path: paths.notifications,
+            lazy: screens.notifications,
+          },
+          {
             path: '*',
             element: <RouteError />,
             loader: () => {

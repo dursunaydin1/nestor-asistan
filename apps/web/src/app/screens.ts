@@ -36,6 +36,9 @@ export const screens = {
   more: async () => ({ Component: (await import('../features/more/MorePage.tsx')).MorePage }),
   team: async () => ({ Component: (await import('../features/more/TeamPage.tsx')).TeamPage }),
   sync: async () => ({ Component: (await import('../features/more/SyncPage.tsx')).SyncPage }),
+  notifications: async () => ({
+    Component: (await import('../features/more/NotificationsPage.tsx')).NotificationsPage,
+  }),
 } satisfies Record<string, Loader>;
 
 let prefetched = false;

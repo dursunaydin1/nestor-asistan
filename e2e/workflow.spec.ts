@@ -167,4 +167,17 @@ test('the server matches a new request with a listing', async ({ page, user: _us
     .getByRole('link', { name: tr.nav.today })
     .click();
   await expect(page.getByRole('heading', { name: tr.today.newMatches })).toBeVisible();
+
+  // The match also arrives as an in-app notification, read once the list is opened
+  await page.goto('/daha-fazla');
+  const notifications = page.getByRole('link', { name: new RegExp(tr.more.notifications) });
+  await expect(notifications).toContainText('1');
+  await notifications.click();
+  const message = tr.notifications.match
+    .replace('{property}', 'Kuzguncuk’ta bahçeli 2+1')
+    .replace('{person}', 'Selin Arslan');
+  await page.getByRole('link', { name: message }).click();
+  await expect(page.getByText('Kuzguncuk’ta bahçeli 2+1')).toBeVisible();
+  await page.goto('/daha-fazla');
+  await expect(page.getByRole('link', { name: tr.more.notifications, exact: true })).toBeVisible();
 });
