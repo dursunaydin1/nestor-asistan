@@ -47,7 +47,7 @@ jobs:
       - name: Install browsers
         run: >-
           pnpm exec playwright install --with-deps chromium
-          ${{ github.event_name == 'pull_request' && '' || 'webkit' }}
+          ${{ github.event_name != 'pull_request' && 'webkit' || '' }}
       # Tests sign in against a throwaway local stack (database, auth, REST) with its
       # well-known demo keys; nothing here reaches the cloud projects (ADR-0003)
       - run: >-

@@ -10,6 +10,7 @@ import { supabase } from '../../data/supabase.ts';
 import { syncNow } from '../../data/sync.ts';
 import { t } from '../../i18n/index.ts';
 import { AuthLayout, LoginPage } from './LoginPage.tsx';
+import { OnboardingPage } from './OnboardingPage.tsx';
 
 const storageKey = 'nestor:invite-token';
 
@@ -40,7 +41,13 @@ export function InvitePage() {
     });
   }, [canPeek, token]);
 
-  if (!token) return <Navigate to={paths.today} replace />;
+  if (!token) {
+    // Dismissed while shown in place of onboarding (AppShell): go straight on to it
+    if (session.status === 'onboarding') {
+      return <OnboardingPage email={session.email} offline={session.offline} />;
+    }
+    return <Navigate to={paths.today} replace />;
+  }
   if (session.status === 'signed_out') return <LoginPage />;
   if (session.status === 'ready') {
     sessionStorage.removeItem(storageKey);

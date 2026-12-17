@@ -23,7 +23,8 @@ export function num(value: string): number | null {
   const compact = value.replace(/\s/g, '');
   if (compact === '') return null;
   if (!plainNumber.test(compact) && !groupedNumber.test(compact)) return Number.NaN;
-  return Number(compact.replace(/\./g, '').replace(',', '.'));
+  const parsed = Number(compact.replace(/\./g, '').replace(',', '.'));
+  return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
 // The parsed values of the fields a form actually shows: an edit must not clear columns the

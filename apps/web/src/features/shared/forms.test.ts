@@ -16,6 +16,7 @@ describe('num', () => {
     expect(num('1.25.000')).toBeNaN();
     expect(num('12,5,1')).toBeNaN();
     expect(num('abc')).toBeNaN();
+    expect(num('9'.repeat(400))).toBeNaN();
   });
 });
 

@@ -12,10 +12,10 @@ import { label, t, tf } from '../../i18n/index.ts';
 // Sign-out clears this device (shared phones); unsent work goes with it, so try to send it first
 // and ask before anything is lost
 async function confirmSignOut(): Promise<void> {
-  if ((await db.outbox.count()) > 0) await syncNow();
-  const unsent = await db.outbox.count();
-  if (unsent > 0 && !window.confirm(tf('more.signOutUnsent', { n: unsent }))) return;
   try {
+    if ((await db.outbox.count()) > 0) await syncNow();
+    const unsent = await db.outbox.count();
+    if (unsent > 0 && !window.confirm(tf('more.signOutUnsent', { n: unsent }))) return;
     await signOut();
   } catch {
     window.alert(t('more.signOutFailed'));

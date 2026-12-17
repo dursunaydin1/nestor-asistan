@@ -65,6 +65,8 @@ async function refreshProfile(userId: string, gen: number): Promise<Profile | nu
   check(gen);
   const profile = data as Profile | null;
   const known = await getMeta<Profile>('profile');
+  // Sign-out may have run during the read above: never write a stale profile after it
+  check(gen);
   if (!profile || !profile.is_active) {
     if (known) await clearOfficeData();
     await setMeta('profile', null);
@@ -76,6 +78,7 @@ async function refreshProfile(userId: string, gen: number): Promise<Profile | nu
   ) {
     await clearOfficeData();
   }
+  check(gen);
   await setMeta('profile', profile);
 
   const office = await supabase
