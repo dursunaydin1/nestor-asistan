@@ -508,7 +508,16 @@
     "noMatches": "Henüz eşleşen mülk yok. Yeni mülk eklendikçe burada görünecek.",
     "score": "Uyum %{n}",
     "invalid": "Artık uymuyor",
-    "forPerson": "{name} için talep"
+    "forPerson": "{name} için talep",
+    "maxBuildingAge": "En çok bina yaşı",
+    "floorMin": "En düşük kat",
+    "floorMax": "En yüksek kat",
+    "zoning": "İmar durumu",
+    "sharedDeed": "Hisseli tapu",
+    "sharedDeedAny": "Fark etmez",
+    "sharedDeedNo": "Hisseli tapu olmasın",
+    "floorRange": "Kat {min}–{max}",
+    "maxAgeText": "Bina en çok {n} yaşında"
   },
   "urgencies": {
     "low": "Acelesi yok",
@@ -551,7 +560,11 @@
     "area": "Alan uygun",
     "rooms": "Oda uygun",
     "region": "Bölge uygun",
-    "features": "Özellikler uygun"
+    "features": "Özellikler uygun",
+    "age": "Bina yaşı uygun",
+    "floor": "Kat uygun",
+    "zoning": "İmar uygun",
+    "deed": "Tapu uygun"
   },
   "today": {
     "overdue": "Gecikenler",

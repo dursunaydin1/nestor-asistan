@@ -7,6 +7,7 @@ import {
   requestStatuses,
   transactions,
   urgencies,
+  zoningTypes,
   type PaymentMethod,
   type PropertyKind,
   type RequestStatus,
@@ -38,6 +39,12 @@ import { useRegionLabel, type RegionPath } from '../shared/regions.ts';
 
 export const roomOptions = ['1+0', '1+1', '2+1', '3+1', '3+2', '4+1', '4+2', '5+1', '5+2', '6+1'];
 type Feature = (typeof requestFeatures)[number];
+type Zoning = (typeof zoningTypes)[number];
+
+const builtKinds: PropertyKind[] = ['residential', 'commercial'];
+const landKinds: PropertyKind[] = ['land', 'agricultural'];
+// Empty optional numbers are left out of preferences (the schema has no nulls there)
+const optionalNum = (value: string) => num(value) ?? undefined;
 
 export function RequestFormPage() {
   const { id } = useParams();
@@ -115,6 +122,11 @@ function RequestForm({
     urgency: (initial?.urgency ?? 'normal') as Urgency,
     payment: (initial?.payment ?? []) as PaymentMethod[],
     features: (initial?.preferences.required_features ?? []) as Feature[],
+    max_building_age: numText(initial?.preferences.max_building_age),
+    floor_min: numText(initial?.preferences.floor_min),
+    floor_max: numText(initial?.preferences.floor_max),
+    zoning: (initial?.preferences.zoning ?? []) as Zoning[],
+    no_shared_deed: initial?.preferences.shared_deed_ok === false,
     notes: initial?.notes ?? '',
     status: (initial?.status ?? 'active') as RequestStatus,
   });
@@ -157,9 +169,21 @@ function RequestForm({
       payment: values.payment.length ? values.payment : null,
       preferences: {
         ...(initial?.preferences ?? {}),
-        ...(values.features.length
-          ? { required_features: values.features }
-          : { required_features: undefined }),
+        required_features: values.features.length ? values.features : undefined,
+        // Wishes that do not apply to the kind are dropped, so a changed kind leaves none behind
+        ...(builtKinds.includes(values.kind)
+          ? {
+              max_building_age: optionalNum(values.max_building_age),
+              floor_min: optionalNum(values.floor_min),
+              floor_max: optionalNum(values.floor_max),
+            }
+          : { max_building_age: undefined, floor_min: undefined, floor_max: undefined }),
+        ...(landKinds.includes(values.kind)
+          ? {
+              zoning: values.zoning.length ? values.zoning : undefined,
+              shared_deed_ok: values.no_shared_deed ? false : undefined,
+            }
+          : { zoning: undefined, shared_deed_ok: undefined }),
       },
       notes: values.notes,
       status: values.status,
@@ -298,6 +322,53 @@ function RequestForm({
           value={values.features}
           onChange={(next) => set('features', next)}
         />
+        {builtKinds.includes(values.kind) && (
+          <div className="grid grid-cols-3 gap-3">
+            <TextInput
+              label={t('request.maxBuildingAge')}
+              inputMode="numeric"
+              value={values.max_building_age}
+              onChange={(e) => set('max_building_age', e.target.value)}
+              error={errors['preferences.max_building_age']}
+            />
+            <TextInput
+              label={t('request.floorMin')}
+              inputMode="numeric"
+              value={values.floor_min}
+              onChange={(e) => set('floor_min', e.target.value)}
+              error={errors['preferences.floor_min']}
+            />
+            <TextInput
+              label={t('request.floorMax')}
+              inputMode="numeric"
+              value={values.floor_max}
+              onChange={(e) => set('floor_max', e.target.value)}
+              error={errors['preferences.floor_max']}
+            />
+          </div>
+        )}
+        {landKinds.includes(values.kind) && (
+          <>
+            <ChipGroup
+              label={t('request.zoning')}
+              options={zoningTypes.map((value) => ({
+                value,
+                label: label('options.zoning', value),
+              }))}
+              value={values.zoning}
+              onChange={(next) => set('zoning', next)}
+            />
+            <SelectInput
+              label={t('request.sharedDeed')}
+              value={values.no_shared_deed ? 'no' : 'any'}
+              options={[
+                { value: 'any', label: t('request.sharedDeedAny') },
+                { value: 'no', label: t('request.sharedDeedNo') },
+              ]}
+              onChange={(event) => set('no_shared_deed', event.target.value === 'no')}
+            />
+          </>
+        )}
         <div className="grid grid-cols-2 gap-3">
           <SelectInput
             label={t('request.urgency')}
