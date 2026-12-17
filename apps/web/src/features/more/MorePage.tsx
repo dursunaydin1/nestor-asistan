@@ -6,7 +6,21 @@ import { signOut, useMe } from '../../app/session.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
 import { Badge, Button, Card } from '../../components/ui.tsx';
 import { db } from '../../data/db.ts';
-import { label, t } from '../../i18n/index.ts';
+import { syncNow } from '../../data/sync.ts';
+import { label, t, tf } from '../../i18n/index.ts';
+
+// Sign-out clears this device (shared phones); unsent work goes with it, so try to send it first
+// and ask before anything is lost
+async function confirmSignOut(): Promise<void> {
+  if ((await db.outbox.count()) > 0) await syncNow();
+  const unsent = await db.outbox.count();
+  if (unsent > 0 && !window.confirm(tf('more.signOutUnsent', { n: unsent }))) return;
+  try {
+    await signOut();
+  } catch {
+    window.alert(t('more.signOutFailed'));
+  }
+}
 
 export function MorePage() {
   const { profile, office, email } = useMe();
@@ -49,7 +63,12 @@ export function MorePage() {
             </li>
           ))}
         </ul>
-        <Button variant="secondary" icon={LogOut} className="w-full" onClick={() => void signOut()}>
+        <Button
+          variant="secondary"
+          icon={LogOut}
+          className="w-full"
+          onClick={() => void confirmSignOut()}
+        >
           {t('more.signOut')}
         </Button>
       </div>

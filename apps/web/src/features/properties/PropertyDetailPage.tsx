@@ -332,9 +332,11 @@ function OwnersSection({ propertyId }: { propertyId: string }) {
 // change requests are not part of the offline copy.
 function ChangeRequestForm({ propertyId, onDone }: { propertyId: string; onDone: () => void }) {
   const [note, setNote] = useState('');
-  const [state, setState] = useState<'idle' | 'sent' | 'failed'>('idle');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
   async function send() {
-    if (!note.trim()) return;
+    // One request per tap: a second one while the first is on its way would be a duplicate
+    if (!note.trim() || state === 'sending' || state === 'sent') return;
+    setState('sending');
     const { error } = await supabase
       .from('property_change_requests')
       .insert({ property_id: propertyId, note: note.trim() });
@@ -355,8 +357,12 @@ function ChangeRequestForm({ propertyId, onDone }: { propertyId: string; onDone:
         <Button variant="secondary" className="flex-1" onClick={onDone}>
           {t('common.cancel')}
         </Button>
-        <Button className="flex-1" onClick={() => void send()}>
-          {t('common.save')}
+        <Button
+          className="flex-1"
+          disabled={state === 'sending' || state === 'sent'}
+          onClick={() => void send()}
+        >
+          {state === 'sending' ? t('common.wait') : t('common.save')}
         </Button>
       </div>
     </div>

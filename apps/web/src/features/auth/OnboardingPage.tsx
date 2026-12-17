@@ -77,7 +77,11 @@ export function OnboardingPage({ email, offline }: { email: string; offline: boo
           <p className="text-sm text-slate-600">{t('onboarding.inviteHint')}</p>
         </form>
       )}
-      <Button variant="ghost" className="w-full" onClick={() => void signOut()}>
+      <Button
+        variant="ghost"
+        className="w-full"
+        onClick={() => void signOut().catch(() => window.alert(t('more.signOutFailed')))}
+      >
         {t('more.signOut')}
       </Button>
     </AuthLayout>

@@ -35,6 +35,16 @@ export function PersonFormPage() {
   const { id } = useParams();
   const existing = useLiveQuery(() => (id ? db.persons.get(id) : undefined), [id]);
   if (id && !existing) return null;
+  if (existing?.anonymized_at) {
+    return (
+      <>
+        <PageTop title={t('person.edit')} />
+        <div className="px-4">
+          <Notice>{t('person.anonymizedNotice')}</Notice>
+        </div>
+      </>
+    );
+  }
   return <PersonForm key={existing?.id ?? 'new'} initial={existing} />;
 }
 

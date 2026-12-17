@@ -4,7 +4,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { clearAll, db, getMeta } from '../data/db.ts';
 import { supabase, supabaseConfigured } from '../data/supabase.ts';
-import { startSync, syncNow, type Office, type Profile, type SyncReport } from '../data/sync.ts';
+import {
+  startSync,
+  stopSync,
+  syncNow,
+  type Office,
+  type Profile,
+  type SyncReport,
+} from '../data/sync.ts';
 
 export type SessionState =
   | { status: 'loading' }
@@ -17,40 +24,57 @@ export type SessionState =
 const SessionContext = createContext<SessionState>({ status: 'loading' });
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<{ email: string } | null | undefined>(undefined);
+  const [auth, setAuth] = useState<{ id: string; email: string } | null | undefined>(undefined);
   const [firstSync, setFirstSync] = useState<SyncReport | null>(null);
   const profile = useLiveQuery(() => getMeta<Profile | null>('profile'), [], undefined);
   const office = useLiveQuery(() => getMeta<Office | null>('office'), [], undefined);
+  // Every run records its outcome; the latest one decides whether onboarding waits for a network
+  const lastSync = useLiveQuery(() => getMeta<SyncReport>('lastSync'), [], undefined);
   const metaLoaded = useLiveQuery(async () => (await db.meta.count()) >= 0, [], false);
 
   useEffect(() => {
     if (!supabaseConfigured) return;
     void supabase.auth.getSession().then(({ data }) => {
-      setAuth(data.session ? { email: data.session.user.email ?? '' } : null);
+      const user = data.session?.user;
+      setAuth(user ? { id: user.id, email: user.email ?? '' } : null);
     });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT') void clearAll();
-      setAuth(session ? { email: session.user.email ?? '' } : null);
+      if (event === 'SIGNED_OUT') {
+        // Stop the old session's sync first, so a late response cannot refill the cleared store
+        stopSync();
+        void clearAll();
+      }
+      const user = session?.user;
+      setAuth(user ? { id: user.id, email: user.email ?? '' } : null);
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const signedIn = Boolean(auth);
+  const userId = auth?.id;
   useEffect(() => {
-    if (!signedIn) return;
+    if (!userId) return;
+    setFirstSync(null);
     // The first run tells a new user apart from one who is merely offline
     void syncNow().then(setFirstSync);
     return startSync();
-  }, [signedIn]);
+  }, [userId]);
+
+  // A profile cached for someone else (an earlier user of this device) never counts
+  const ownProfile = profile && profile.id === auth?.id ? profile : null;
 
   let state: SessionState;
   if (!supabaseConfigured) state = { status: 'unconfigured' };
   else if (auth === undefined || !metaLoaded) state = { status: 'loading' };
   else if (auth === null) state = { status: 'signed_out' };
-  else if (profile) state = { status: 'ready', email: auth.email, profile, office: office ?? null };
+  else if (ownProfile)
+    state = { status: 'ready', email: auth.email, profile: ownProfile, office: office ?? null };
   else if (!firstSync) state = { status: 'loading' };
   else
-    state = { status: 'onboarding', email: auth.email, offline: firstSync.outcome === 'offline' };
+    state = {
+      status: 'onboarding',
+      email: auth.email,
+      offline: (lastSync ?? firstSync).outcome === 'offline',
+    };
 
   return <SessionContext.Provider value={state}>{children}</SessionContext.Provider>;
 }
@@ -66,7 +90,11 @@ export function useMe(): { profile: Profile; office: Office | null; email: strin
   return session;
 }
 
+// Clears this device only once the server has ended the session: a failed sign-out keeps both
+// the session and the local data, and the error goes to the caller
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  stopSync();
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
   await clearAll();
 }
