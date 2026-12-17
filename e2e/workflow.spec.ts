@@ -126,3 +126,45 @@ test('keeps working offline and sends the writes when back online', async ({
     timeout: 15_000,
   });
 });
+
+test('the server matches a new request with a listing', async ({ page, user: _user }) => {
+  test.setTimeout(150_000);
+  await page.goto('/portfoy/yeni');
+  await page.getByRole('button', { name: tr.transactions.sale, exact: true }).click();
+  await page.getByRole('button', { name: tr.transactions.rent, exact: true }).click();
+  await page.getByLabel(tr.property.priceRent).fill('35.000');
+  await page.getByLabel(tr.property.title).fill('Kuzguncuk’ta bahçeli 2+1');
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'ÜSKÜDAR' });
+  await page.getByLabel(tr.property.rooms).selectOption('2+1');
+  await page.getByRole('button', { name: tr.common.save }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kuzguncuk’ta bahçeli 2+1');
+
+  await page.goto('/musteriler/yeni');
+  await page.getByLabel(tr.person.name).fill('Selin Arslan');
+  await page.getByRole('button', { name: tr.common.save }).click();
+  await page.getByRole('link', { name: tr.person.addRequest }).click();
+  await page.getByRole('button', { name: tr.transactions.rent, exact: true }).click();
+  await page.getByRole('button', { name: tr.transactions.sale, exact: true }).click();
+  await page.getByLabel(tr.request.budgetMax).fill('40.000');
+  await page.getByRole('button', { name: '2+1' }).click();
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'ÜSKÜDAR' });
+  await page.getByRole('button', { name: tr.request.addRegion }).click();
+  await page.getByRole('button', { name: tr.common.save }).click();
+  await expect(page.getByRole('link', { name: /bekliyor/ })).toBeHidden({ timeout: 15_000 });
+
+  // The queue is drained once a minute; each reload syncs again
+  const score = page.getByText(tr.request.score.replace('{n}', '100'));
+  await expect(async () => {
+    await page.reload();
+    await expect(score).toBeVisible({ timeout: 5_000 });
+  }).toPass({ timeout: 120_000, intervals: [5_000] });
+  await expect(page.getByText('Kuzguncuk’ta bahçeli 2+1')).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: tr.nav.label })
+    .getByRole('link', { name: tr.nav.today })
+    .click();
+  await expect(page.getByRole('heading', { name: tr.today.newMatches })).toBeVisible();
+});

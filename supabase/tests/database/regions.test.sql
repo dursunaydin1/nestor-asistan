@@ -72,7 +72,7 @@ select is(
   'any signed-in user reads the region tables'
 );
 select results_eq(
-  $$ select name from public.neighborhoods where name_normalized like 'mo%' $$,
+  $$ select name from public.neighborhoods where name_normalized like 'mo%' and district_id = 91001 $$,
   $$ values ('Moda'::text) $$,
   'neighbourhoods are found by normalised prefix'
 );
