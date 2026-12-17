@@ -61,5 +61,12 @@ describe('toSql', () => {
     expect(sql).toContain("(100, 10, 'O''Neil', 'o''neil')");
     expect(sql.trim().startsWith('-- Generated')).toBe(true);
     expect(sql).toMatch(/begin;[\s\S]*commit;/);
+    expect(sql).toContain('insert into public.provinces (id, name, name_normalized) values');
+    expect(sql).toContain(
+      'insert into public.neighborhoods (id, district_id, name, name_normalized) values',
+    );
+    expect(sql).toContain(
+      'on conflict (id) do update set district_id = excluded.district_id, name = excluded.name',
+    );
   });
 });

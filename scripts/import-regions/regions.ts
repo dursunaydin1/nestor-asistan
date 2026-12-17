@@ -1,5 +1,5 @@
 // Pure functions behind the region importer: CSV parsing, validation and SQL generation.
-// Table and column names are provisional until the M1 migration creates the region tables.
+// Tables come from supabase/migrations/20261217100000_regions.sql (M1 step 3).
 import { normalizeTr } from '@app/shared';
 
 export const csvColumns = [
@@ -12,9 +12,12 @@ export const csvColumns = [
 ] as const;
 
 export const sqlTables = {
-  il: { name: 'regions_il', columns: ['id', 'ad', 'ad_normalize'] },
-  ilce: { name: 'regions_ilce', columns: ['id', 'ust_id', 'ad', 'ad_normalize'] },
-  mahalle: { name: 'regions_mahalle', columns: ['id', 'ust_id', 'ad', 'ad_normalize'] },
+  il: { name: 'public.provinces', columns: ['id', 'name', 'name_normalized'] },
+  ilce: { name: 'public.districts', columns: ['id', 'province_id', 'name', 'name_normalized'] },
+  mahalle: {
+    name: 'public.neighborhoods',
+    columns: ['id', 'district_id', 'name', 'name_normalized'],
+  },
 } as const;
 
 export type Region = { id: number; parentId: number | null; name: string; normalized: string };
@@ -145,9 +148,17 @@ function sqlString(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
+// Codes are the source's own, so a re-import updates names in place and keeps every reference
 function insert(table: { name: string; columns: readonly string[] }, values: string[]): string {
   if (values.length === 0) return '';
-  return `insert into ${table.name} (${table.columns.join(', ')}) values\n  ${values.join(',\n  ')};\n`;
+  const updates = table.columns
+    .filter((column) => column !== 'id')
+    .map((column) => `${column} = excluded.${column}`)
+    .join(', ');
+  return (
+    `insert into ${table.name} (${table.columns.join(', ')}) values\n  ${values.join(',\n  ')}\n` +
+    `on conflict (id) do update set ${updates};\n`
+  );
 }
 
 export function toSql({ il, ilce, mahalle }: Regions, source: string): string {

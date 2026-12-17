@@ -41,7 +41,10 @@ select is_empty(
 select is_empty(
   $$ select t.table_name from information_schema.tables t
      where t.table_schema = 'public' and t.table_type = 'BASE TABLE'
-       and t.table_name not in ('organizations', 'plans', 'platform_admins')
+       -- Shared reference data (regions, M1 step 3) belongs to no office
+       and t.table_name not in (
+         'organizations', 'plans', 'platform_admins', 'provinces', 'districts', 'neighborhoods'
+       )
        and not exists (
          select 1 from information_schema.columns c
          where c.table_schema = 'public' and c.table_name = t.table_name and c.column_name = 'org_id'
