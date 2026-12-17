@@ -1,4 +1,4 @@
-import { brand } from '@app/shared';
+import { brand, validationKeys, type ValidationKey } from '@app/shared';
 import { describe, expect, it } from 'vitest';
 import { t, type MessageKey } from './index.ts';
 import tr from './tr.json';
@@ -28,6 +28,12 @@ describe('tr.json', () => {
       expect(typeof value, key).toBe('string');
       expect((value as string).trim(), key).not.toBe('');
     }
+  });
+
+  // Form errors from packages/shared arrive as keys; a key without a message fails to compile
+  it('has a message for every validation key', () => {
+    const key = (name: ValidationKey): MessageKey => `validation.${name}`;
+    for (const name of validationKeys) expect(t(key(name)), name).not.toBe(key(name));
   });
 
   // CLAUDE.md rule 11: the name lives in brand.ts and tr.json, and the two must agree

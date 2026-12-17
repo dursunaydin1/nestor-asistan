@@ -98,5 +98,21 @@
     "free": "Ücretsiz",
     "standard": "Standart",
     "pro": "Pro"
+  },
+  "validation": {
+    "required": "Bu alan zorunlu.",
+    "tooLong": "Çok uzun, lütfen kısaltın.",
+    "invalid": "Geçerli bir değer girin.",
+    "phone": "Telefon numarası geçersiz. Örnek: 0532 123 45 67",
+    "email": "E-posta adresi geçersiz.",
+    "positive": "Sıfırdan büyük bir değer girin.",
+    "range": "Değer izin verilen aralığın dışında.",
+    "price": "Tutar en fazla iki ondalık basamak içerebilir.",
+    "priceRequired": "Seçtiğiniz işlem türü için fiyat girin.",
+    "minAboveMax": "En az değer, en çok değerden büyük olamaz.",
+    "netAboveGross": "Net alan brüt alandan büyük olamaz.",
+    "coordinates": "Konum eksik: enlem ve boylam birlikte girilmeli.",
+    "rooms": "Oda sayısını 3+1 biçiminde girin.",
+    "duplicate": "Aynı seçenek iki kez eklenemez."
   }
 }
