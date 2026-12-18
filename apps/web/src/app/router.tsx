@@ -105,6 +105,10 @@ export const router = createBrowserRouter([
             lazy: screens.sync,
           },
           {
+            path: paths.profile,
+            lazy: screens.profile,
+          },
+          {
             path: paths.notifications,
             lazy: screens.notifications,
           },

@@ -52,7 +52,12 @@ export function MorePage() {
       <PageHeader title={t('pages.more.title')} />
       <div className="space-y-4 px-4">
         <Card className="space-y-1">
-          <p className="text-lg font-semibold text-brand-900">{profile.name}</p>
+          <p className="flex items-center justify-between gap-2">
+            <span className="text-lg font-semibold text-brand-900">{profile.name}</span>
+            <Link to={paths.profile} className="text-sm font-semibold text-brand-800 underline">
+              {t('profile.edit')}
+            </Link>
+          </p>
           <p className="text-sm text-slate-600">{email}</p>
           <p className="flex flex-wrap items-center gap-2 pt-1 text-sm">
             <Badge tone="brand">{label('roles', profile.role)}</Badge>

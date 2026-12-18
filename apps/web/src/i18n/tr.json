@@ -631,5 +631,19 @@
     "removeConfirm": "Fotoğraf silinsin mi?",
     "offline": "Fotoğraflar internet bağlantısı varken görüntülenir ve eklenir.",
     "failed": "Fotoğraf yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "profile": {
+    "title": "Profil",
+    "edit": "Profili düzenle",
+    "name": "Ad soyad",
+    "phone": "Cep telefonu",
+    "phoneHint": "Paylaştığınız mülk sayfalarında müşterilerin sizi araması için gösterilir.",
+    "quiet": "Sessiz saatler",
+    "quietHint": "Bu saatlerde anlık bildirim ve e-posta gönderilmez, sabaha bırakılır.",
+    "quietStart": "Başlangıç",
+    "quietEnd": "Bitiş",
+    "quietBoth": "Başlangıç ve bitişi birlikte girin.",
+    "offline": "Profil yalnızca internet bağlantısı varken düzenlenebilir.",
+    "failed": "Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."
   }
 }

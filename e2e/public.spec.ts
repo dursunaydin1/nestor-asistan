@@ -14,6 +14,12 @@ test('a shared property has a public page without the address', async ({
   browser,
   user: _user,
 }) => {
+  // The phone in the profile is what visitors call
+  await page.goto('/daha-fazla/profil');
+  await page.getByLabel(tr.profile.phone).fill('0532 111 22 33');
+  await page.getByRole('button', { name: tr.common.save }).click();
+  await expect(page.getByText(tr.common.saved)).toBeVisible();
+
   await page.goto('/portfoy/yeni');
   await page.getByLabel(tr.property.priceSale).fill('3.750.000');
   await page.getByLabel(tr.property.title).fill('Bahçeli müstakil ev');
@@ -42,6 +48,10 @@ test('a shared property has a public page without the address', async ({
   await expect(guest.getByText('3.750.000 TL')).toBeVisible();
   await expect(guest.getByText('KADIKÖY, İSTANBUL')).toBeVisible();
   await expect(guest.getByText('Gizli Sokak')).toHaveCount(0);
+  await expect(guest.getByRole('link', { name: '0532 111 22 33' })).toHaveAttribute(
+    'href',
+    'tel:+905321112233',
+  );
   // The photo comes from the private bucket through a short-lived link
   const photo = guest.getByRole('img', { name: 'Bahçeli müstakil ev 1' });
   await expect
