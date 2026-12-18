@@ -600,5 +600,26 @@
     "aProperty": "Bir portföy",
     "aColleague": "Bir ekip arkadaşı",
     "aClient": "müşteriniz"
+  },
+  "share": {
+    "title": "Herkese açık sayfa",
+    "hint": "Mülkü müşterilere bağlantı ya da QR kodla gösterin. Sayfada adres, mal sahibi ve özel bilgiler yer almaz.",
+    "create": "Bağlantı oluştur",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "send": "Paylaş",
+    "qrAlt": "Mülk sayfasının QR kodu",
+    "qrHint": "Tabelaya ya da broşüre ekleyin",
+    "download": "QR kodunu indir",
+    "stop": "Paylaşımı durdur",
+    "stopConfirm": "Bağlantı ve QR kod çalışmayı bırakacak. Durdurulsun mu?",
+    "failed": "İşlem yapılamadı. Bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "publicPage": {
+    "goneTitle": "Bu ilan yayında değil",
+    "goneText": "Bağlantı kaldırılmış ya da mülk artık satışta veya kirada olmayabilir.",
+    "perMonth": "/ ay",
+    "contact": "İletişim",
+    "whatsapp": "WhatsApp ile yaz"
   }
 }

@@ -13,6 +13,8 @@ export const paths = {
   sync: '/daha-fazla/senkron',
   notifications: '/daha-fazla/bildirimler',
   invite: '/davet',
+  // Public page of a shared property (M10); the code is not the office number
+  publicProperty: '/p/:code',
   // Not linked from the UI; used to check device capabilities (M0 step 8, ADR-0002)
   diagnostics: '/tani',
 } as const;

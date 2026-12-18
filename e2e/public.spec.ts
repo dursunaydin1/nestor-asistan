@@ -1,0 +1,42 @@
+// M10: an agent shares a property; anyone opens its public page without signing in, sees the
+// listing but not the address, and the page closes when sharing stops
+import tr from '../apps/web/src/i18n/tr.json' with { type: 'json' };
+import { expect, test } from './support.ts';
+
+test('a shared property has a public page without the address', async ({
+  page,
+  browser,
+  user: _user,
+}) => {
+  await page.goto('/portfoy/yeni');
+  await page.getByLabel(tr.property.priceSale).fill('3.750.000');
+  await page.getByLabel(tr.property.title).fill('Bahçeli müstakil ev');
+  await page.getByLabel(tr.property.address).fill('Gizli Sokak No: 7');
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'KADIKÖY' });
+  await page.getByRole('button', { name: tr.common.save }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bahçeli müstakil ev');
+
+  // Sharing needs the property on the server; the section appears once it is synced
+  await page.getByRole('button', { name: tr.share.create }).click({ timeout: 20_000 });
+  const link = page.getByRole('link', { name: /\/p\/[0-9a-f]{16}$/ });
+  await expect(link).toBeVisible();
+  await expect(page.getByRole('img', { name: tr.share.qrAlt })).toBeVisible();
+  const url = (await link.textContent()) ?? '';
+
+  // A visitor: a fresh browser with no session
+  const visitor = await browser.newContext();
+  const guest = await visitor.newPage();
+  await guest.goto(url);
+  await expect(guest.getByRole('heading', { level: 1 })).toHaveText('Bahçeli müstakil ev');
+  await expect(guest.getByText('3.750.000 TL')).toBeVisible();
+  await expect(guest.getByText('KADIKÖY, İSTANBUL')).toBeVisible();
+  await expect(guest.getByText('Gizli Sokak')).toHaveCount(0);
+
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: tr.share.stop }).click();
+  await expect(page.getByRole('button', { name: tr.share.create })).toBeVisible();
+  await guest.reload();
+  await expect(guest.getByRole('heading', { name: tr.publicPage.goneTitle })).toBeVisible();
+  await visitor.close();
+});
