@@ -93,3 +93,21 @@ test('a colleague asks the agent to fix a listing', async ({ page, user }) => {
   await page.getByRole('button', { name: tr.changeRequests.done }).click();
   await expect(page.getByRole('heading', { name: tr.changeRequests.title })).toHaveCount(0);
 });
+
+test('a user chooses how notifications reach them', async ({ page, user: _user }) => {
+  await page.goto('/daha-fazla/profil');
+  const email = page.getByLabel(tr.notificationPrefs.email);
+  const matches = page.getByLabel(tr.notificationPrefs.kindNames.match);
+  await expect(page.getByLabel(tr.notificationPrefs.push)).toBeChecked();
+  await expect(email).not.toBeChecked();
+  await email.check();
+  await matches.uncheck();
+  // Saved on the server: still so after a reload
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByLabel(tr.notificationPrefs.email)).toBeChecked({ timeout: 1_000 });
+    await expect(page.getByLabel(tr.notificationPrefs.kindNames.match)).not.toBeChecked({
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 10_000 });
+});

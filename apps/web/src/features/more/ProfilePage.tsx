@@ -10,6 +10,7 @@ import { supabase } from '../../data/supabase.ts';
 import { syncNow } from '../../data/sync.ts';
 import { formatDateTime, t } from '../../i18n/index.ts';
 import { PageTop } from '../shared/PageTop.tsx';
+import { NotificationPrefs } from './NotificationPrefs.tsx';
 
 type Form = { name: string; phone: string; quiet_start: string; quiet_end: string };
 type Errors = Partial<Record<keyof Form | '_form', string>>;
@@ -192,6 +193,7 @@ export function ProfilePage() {
             </div>
           </form>
         )}
+        {!offline && <NotificationPrefs userId={profile.id} />}
         {logins.length > 0 && (
           <section className="space-y-2 pt-6">
             <h2 className="text-lg font-semibold text-brand-900">{t('profile.logins')}</h2>

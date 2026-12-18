@@ -709,5 +709,18 @@
     "noTickets": "Destek talebi yok.",
     "offices": "Ofisler ({n})",
     "denied": "Bu sayfa yalnızca platform yöneticilerine açıktır."
+  },
+  "notificationPrefs": {
+    "title": "Bildirim tercihleri",
+    "hint": "Uygulama içi bildirimler her zaman açıktır. Burada telefona ve e-postaya ne gönderileceğini seçersiniz.",
+    "push": "Telefon bildirimi",
+    "email": "E-posta",
+    "kinds": "Gönderilecek bildirimler",
+    "kindNames": {
+      "match": "Talebime uyan yeni mülk",
+      "property_match": "Mülküme uyan talep",
+      "change_request": "Düzeltme istekleri",
+      "phone_conflict": "Telefon çakışmaları"
+    }
   }
 }
