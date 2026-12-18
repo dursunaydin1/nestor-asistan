@@ -30,6 +30,7 @@ import { deleteRow, insertRow, updateRow } from '../../data/write.ts';
 import { formatDate, formatDateTime, formatMoney, label, t } from '../../i18n/index.ts';
 import { fieldErrors, type FieldErrors } from '../shared/forms.ts';
 import { PageTop, Section } from '../shared/PageTop.tsx';
+import { StatusHistory } from './StatusHistory.tsx';
 import { useMembers } from '../shared/useMembers.ts';
 
 export function todayIso(offsetDays = 0): string {
@@ -134,6 +135,7 @@ export function PersonDetailPage() {
             void updateRow('persons', id, { client_status: event.target.value as ClientStatus })
           }
         />
+        <StatusHistory personId={id} version={person.version} />
       </div>
 
       <PersonRequests person={person} />

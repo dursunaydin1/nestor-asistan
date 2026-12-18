@@ -292,7 +292,8 @@
     "anonymized": "Silinmiş kişi",
     "ownedProperties": "Sahibi olduğu mülkler",
     "owner": "Sorumlu",
-    "anonymizedNotice": "Bu kişi silindi ve kişisel bilgileri kaldırıldı. Kayıt değiştirilemez."
+    "anonymizedNotice": "Bu kişi silindi ve kişisel bilgileri kaldırıldı. Kayıt değiştirilemez.",
+    "statusHistory": "Durum geçmişi"
   },
   "personRoles": {
     "owner": "Mal sahibi",

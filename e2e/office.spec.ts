@@ -1,7 +1,7 @@
 // Office tools that live online: support requests, plan usage, sign-in history and the price
 // and status history of a listing
 import tr from '../apps/web/src/i18n/tr.json' with { type: 'json' };
-import { addColleague, expect, insertAs, test } from './support.ts';
+import { addColleague, expect, insertAs, selectAs, test } from './support.ts';
 
 test('a user writes to support and sees the request', async ({ page, user: _user }) => {
   await page.goto('/daha-fazla');
@@ -110,4 +110,25 @@ test('a user chooses how notifications reach them', async ({ page, user: _user }
       timeout: 1_000,
     });
   }).toPass({ timeout: 10_000 });
+});
+
+test('a client keeps their status history', async ({ page, user }) => {
+  await page.goto('/musteriler/yeni');
+  await page.getByLabel(tr.person.name).fill('Selin Ak');
+  await page.getByRole('button', { name: tr.common.save }).click();
+  // The new client reaches the server before their status changes
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Selin Ak');
+  await expect
+    .poll(async () => (await selectAs(user, 'persons?select=id&name=eq.Selin%20Ak')).length, {
+      timeout: 20_000,
+    })
+    .toBe(1);
+  await page.getByLabel(tr.person.status).selectOption('offer');
+
+  const change = `${tr.clientStatuses.new} → ${tr.clientStatuses.offer}`;
+  await expect(async () => {
+    await page.reload();
+    await page.getByText(tr.person.statusHistory).click({ timeout: 1_000 });
+    await expect(page.getByText(change)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
 });

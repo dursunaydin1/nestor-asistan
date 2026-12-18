@@ -100,6 +100,11 @@ export async function addColleague(admin: TestUser, name: string): Promise<TestU
   return colleague;
 }
 
+// Reads rows as the user (REST query string after the table name), e.g. to wait for a sync
+export async function selectAs(user: TestUser, query: string): Promise<unknown[]> {
+  return (await call(`/rest/v1/${query}`, { token: user.token })) as unknown[];
+}
+
 // Makes the user a platform admin (there is no in-app way to become one)
 export async function makePlatformAdmin(user: TestUser): Promise<void> {
   const userId = (user.session.user as { id: string }).id;
