@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { LogoMark } from '../../brand/LogoMark.tsx';
 import { Card } from '../../components/ui.tsx';
-import { supabase } from '../../data/supabase.ts';
+import { supabase, supabaseUrl } from '../../data/supabase.ts';
 import { formatMoney, label, t } from '../../i18n/index.ts';
 import { detailFields } from '../properties/detailFields.ts';
 
@@ -30,7 +30,7 @@ type PublicProperty = {
   office: string;
   agent: string;
   agent_phone: string | null;
-  photos: string[];
+  photo_count: number;
 };
 
 function detailText(group: string | undefined, value: unknown): string {
@@ -45,6 +45,7 @@ function detailText(group: string | undefined, value: unknown): string {
 export function PublicPropertyPage() {
   const { code = '' } = useParams();
   const [property, setProperty] = useState<PublicProperty | null | undefined>(undefined);
+  const [photos, setPhotos] = useState<string[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -55,6 +56,22 @@ export function PublicPropertyPage() {
       live = false;
     };
   }, [code]);
+
+  // Photos come as short-lived links from the public-photos function
+  const photoCount = property?.photo_count ?? 0;
+  useEffect(() => {
+    if (!photoCount) return;
+    let live = true;
+    void supabase.functions
+      .invoke<{ photos: string[] }>('public-photos', { body: { code } })
+      .then(({ data }) => {
+        // Paths under /storage/v1, joined to the URL this browser already uses
+        if (live) setPhotos((data?.photos ?? []).map((path) => `${supabaseUrl}/storage/v1${path}`));
+      });
+    return () => {
+      live = false;
+    };
+  }, [code, photoCount]);
 
   useEffect(() => {
     if (property?.title) document.title = `${property.title} · ${property.office}`;
@@ -97,12 +114,12 @@ export function PublicPropertyPage() {
         )}
         {property && (
           <>
-            {property.photos.length > 0 && (
+            {photos.length > 0 && (
               <div className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4">
-                {property.photos.map((path, index) => (
+                {photos.map((url, index) => (
                   <img
-                    key={path}
-                    src={supabase.storage.from('public-media').getPublicUrl(path).data.publicUrl}
+                    key={url}
+                    src={url}
                     alt={`${property.title ?? label('propertyKinds', property.kind)} ${index + 1}`}
                     className="h-60 w-auto shrink-0 snap-start rounded-2xl object-cover"
                     loading={index === 0 ? 'eager' : 'lazy'}

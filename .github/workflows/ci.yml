@@ -48,11 +48,12 @@ jobs:
         run: >-
           pnpm exec playwright install --with-deps chromium
           ${{ github.event_name != 'pull_request' && 'webkit' || '' }}
-      # Tests sign in against a throwaway local stack (database, auth, REST) with its
-      # well-known demo keys; nothing here reaches the cloud projects (ADR-0003)
+      # Tests sign in against a throwaway local stack (database, auth, REST, storage, edge
+      # functions) with its well-known demo keys; nothing here reaches the cloud projects
+      # (ADR-0003)
       - run: >-
           pnpm exec supabase start
-          -x studio,imgproxy,realtime,storage-api,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
+          -x studio,imgproxy,realtime,logflare,vector,supavisor,postgres-meta,mailpit
       - name: E2E tests
         run: >-
           pnpm test:e2e

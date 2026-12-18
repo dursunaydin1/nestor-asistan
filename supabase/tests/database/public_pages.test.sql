@@ -3,7 +3,7 @@
 -- All data is synthetic and rolled back. CI only (ADR-0003).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('d1000000-0000-0000-0000-000000000000', 'd1@example.test'),
@@ -62,8 +62,22 @@ select is(
 );
 select is(public.public_property('0000000000000000'), null, 'an unknown code shows nothing');
 select throws_ok(
+  $$ select public.public_property_photos(current_setting('test.code')) $$,
+  '42501', null, 'photo paths are for the server only'
+);
+select throws_ok(
   $$ select public.share_property('7d100000-0000-0000-0000-000000000000') $$,
   '42501', null, 'a visitor cannot share'
+);
+
+reset role;
+insert into public.property_media (org_id, property_id, kind, storage_path) values
+  ('0d000000-0000-0000-0000-000000000000', '7d100000-0000-0000-0000-000000000000', 'photo',
+   '0d000000-0000-0000-0000-000000000000/properties/7d100000-0000-0000-0000-000000000000/photo/a.jpg');
+set local role service_role;
+select is(
+  cardinality(public.public_property_photos(current_setting('test.code'))), 1,
+  'the server gets the photo paths of an open page'
 );
 
 -- The page closes when the listing is sold, and when the agent stops sharing

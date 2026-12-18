@@ -105,12 +105,10 @@ as $$
     'office', o.name,
     'agent', ag.name,
     'agent_phone', ag.phone_e164,
-    'photos', coalesce((
-      select jsonb_agg(m.public_copy_path order by m.sort_order, m.created_at)
-      from public.property_media m
+    'photo_count', (
+      select count(*) from public.property_media m
       where m.property_id = p.id and m.kind = 'photo' and m.deleted_at is null
-        and m.public_copy_path is not null
-    ), '[]'::jsonb)
+    )
   )
   from public.qr_links l
   join public.properties p on p.id = l.property_id
@@ -125,12 +123,34 @@ as $$
     and o.status = 'active'
 $$;
 
+-- Storage paths of the page's photos, for the public-photos edge function only: it turns them
+-- into short-lived links, so photos stay in the private bucket and stop with the page
+create function public.public_property_photos(p_code text) returns text[]
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(array_agg(m.storage_path order by m.sort_order, m.created_at), '{}')
+  from public.qr_links l
+  join public.properties p on p.id = l.property_id
+  join public.organizations o on o.id = p.org_id
+  join public.property_media m on m.property_id = p.id
+  where l.code = p_code
+    and l.revoked_at is null
+    and p.status = 'active' and p.deleted_at is null
+    and o.status = 'active'
+    and m.kind = 'photo' and m.deleted_at is null
+$$;
+
 revoke all on function
-  public.share_property(uuid), public.unshare_property(uuid), public.public_property(text)
-  from public, anon;
+  public.share_property(uuid), public.unshare_property(uuid), public.public_property(text),
+  public.public_property_photos(text)
+  from public, anon, authenticated;
 grant execute on function public.share_property(uuid), public.unshare_property(uuid)
   to authenticated;
 grant execute on function public.public_property(text) to anon, authenticated;
+grant execute on function public.public_property_photos(text) to service_role;
 
 -- Platform-wide defaults grant EXECUTE on new functions to anon (see 20261113140100)
 revoke execute on all functions in schema app from public, anon;

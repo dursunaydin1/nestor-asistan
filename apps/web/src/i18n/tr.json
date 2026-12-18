@@ -621,5 +621,15 @@
     "perMonth": "/ ay",
     "contact": "İletişim",
     "whatsapp": "WhatsApp ile yaz"
+  },
+  "photos": {
+    "title": "Fotoğraflar",
+    "add": "Fotoğraf ekle",
+    "uploading": "Yükleniyor… ({n})",
+    "alt": "Fotoğraf {n}",
+    "remove": "Fotoğraf {n} silinsin",
+    "removeConfirm": "Fotoğraf silinsin mi?",
+    "offline": "Fotoğraflar internet bağlantısı varken görüntülenir ve eklenir.",
+    "failed": "Fotoğraf yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
   }
 }
