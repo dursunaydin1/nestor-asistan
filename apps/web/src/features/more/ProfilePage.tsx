@@ -5,14 +5,49 @@ import { formatPhone, toE164 } from '@app/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useMe } from '../../app/session.tsx';
-import { Button, Notice, TextInput } from '../../components/ui.tsx';
+import { Button, Card, Notice, TextInput } from '../../components/ui.tsx';
 import { supabase } from '../../data/supabase.ts';
 import { syncNow } from '../../data/sync.ts';
-import { t } from '../../i18n/index.ts';
+import { formatDateTime, t } from '../../i18n/index.ts';
 import { PageTop } from '../shared/PageTop.tsx';
 
 type Form = { name: string; phone: string; quiet_start: string; quiet_end: string };
 type Errors = Partial<Record<keyof Form | '_form', string>>;
+
+type Login = {
+  id: string;
+  logged_in_at: string;
+  user_agent: string | null;
+  device_id: string | null;
+};
+
+// A short, readable device name from the browser's user agent
+export function deviceName(agent: string | null): string {
+  if (!agent) return t('profile.unknownDevice');
+  const os = /iPhone|iPad/.test(agent)
+    ? 'iPhone/iPad'
+    : /Android/.test(agent)
+      ? 'Android'
+      : /Windows/.test(agent)
+        ? 'Windows'
+        : /Mac OS X/.test(agent)
+          ? 'Mac'
+          : /Linux/.test(agent)
+            ? 'Linux'
+            : null;
+  const browser = /Edg\//.test(agent)
+    ? 'Edge'
+    : /SamsungBrowser/.test(agent)
+      ? 'Samsung Internet'
+      : /Firefox|FxiOS/.test(agent)
+        ? 'Firefox'
+        : /Chrome|CriOS/.test(agent)
+          ? 'Chrome'
+          : /Safari/.test(agent)
+            ? 'Safari'
+            : null;
+  return [os, browser].filter(Boolean).join(' · ') || t('profile.unknownDevice');
+}
 
 // Postgres "time" comes back as 22:00:00; the input wants 22:00
 const hhmm = (value: string | null) => (value ? value.slice(0, 5) : '');
@@ -25,6 +60,8 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const offline = !navigator.onLine;
+  const [logins, setLogins] = useState<Login[]>([]);
+  const thisDevice = localStorage.getItem('nestor.deviceId');
 
   useEffect(() => {
     if (offline) return;
@@ -48,6 +85,13 @@ export function ProfilePage() {
           quiet_end: hhmm(row.quiet_end),
         });
       });
+    void supabase
+      .from('login_history')
+      .select('id, logged_in_at, user_agent, device_id')
+      .eq('user_id', profile.id)
+      .order('logged_in_at', { ascending: false })
+      .limit(10)
+      .then(({ data }) => setLogins((data ?? []) as Login[]));
   }, [offline, profile.id]);
 
   const set = (key: keyof Form, value: string) => {
@@ -147,6 +191,29 @@ export function ProfilePage() {
               </Button>
             </div>
           </form>
+        )}
+        {logins.length > 0 && (
+          <section className="space-y-2 pt-6">
+            <h2 className="text-lg font-semibold text-brand-900">{t('profile.logins')}</h2>
+            <Card className="divide-y divide-slate-100 p-0">
+              {logins.map((login) => (
+                <p
+                  key={login.id}
+                  className="flex items-center justify-between gap-2 px-4 py-3 text-sm"
+                >
+                  <span className="text-slate-800">
+                    {deviceName(login.user_agent)}
+                    {login.device_id && login.device_id === thisDevice && (
+                      <span className="ml-2 text-xs font-semibold text-brand-700">
+                        {t('profile.thisDevice')}
+                      </span>
+                    )}
+                  </span>
+                  <span className="text-slate-600">{formatDateTime(login.logged_in_at)}</span>
+                </p>
+              ))}
+            </Card>
+          </section>
         )}
       </div>
     </>

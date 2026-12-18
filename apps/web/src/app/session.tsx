@@ -3,6 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { clearAll, db, getMeta } from '../data/db.ts';
+import { recordLogin } from '../data/loginHistory.ts';
 import { supabase, supabaseConfigured } from '../data/supabase.ts';
 import {
   startSync,
@@ -61,6 +62,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   // A profile cached for someone else (an earlier user of this device) never counts
   const ownProfile = profile && profile.id === auth?.id ? profile : null;
+
+  // Logged once the user belongs to an office (the row needs their office)
+  const ownProfileId = ownProfile?.id;
+  useEffect(() => {
+    if (ownProfileId) void recordLogin().catch(() => undefined);
+  }, [ownProfileId]);
 
   let state: SessionState;
   if (!supabaseConfigured) state = { status: 'unconfigured' };

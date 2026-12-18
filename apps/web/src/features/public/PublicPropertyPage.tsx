@@ -45,31 +45,42 @@ function detailText(group: string | undefined, value: unknown): string {
 export function PublicPropertyPage() {
   const { code = '' } = useParams();
   const [property, setProperty] = useState<PublicProperty | null | undefined>(undefined);
+  // A failed lookup is not an unpublished listing: it gets its own state and a retry
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [photos, setPhotos] = useState<string[]>([]);
 
   useEffect(() => {
     let live = true;
     void supabase.rpc('public_property', { p_code: code }).then(({ data, error }) => {
-      if (live) setProperty(error ? null : ((data as PublicProperty | null) ?? null));
+      if (!live) return;
+      setFailed(Boolean(error));
+      if (!error) setProperty((data as PublicProperty | null) ?? null);
     });
     return () => {
       live = false;
     };
-  }, [code]);
+  }, [code, attempt]);
 
-  // Photos come as short-lived links from the public-photos function
+  // Photos come as one-hour links from the public-photos function, which checks the page is
+  // still published each time; they are renewed before they run out while the page stays open
   const photoCount = property?.photo_count ?? 0;
   useEffect(() => {
     if (!photoCount) return;
     let live = true;
-    void supabase.functions
-      .invoke<{ photos: string[] }>('public-photos', { body: { code } })
-      .then(({ data }) => {
-        // Paths under /storage/v1, joined to the URL this browser already uses
-        if (live) setPhotos((data?.photos ?? []).map((path) => `${supabaseUrl}/storage/v1${path}`));
-      });
+    const fetchPhotos = () =>
+      void supabase.functions
+        .invoke<{ photos: string[] }>('public-photos', { body: { code } })
+        .then(({ data, error }) => {
+          // Paths under /storage/v1, joined to the URL this browser already uses
+          if (live && !error)
+            setPhotos((data?.photos ?? []).map((path) => `${supabaseUrl}/storage/v1${path}`));
+        });
+    fetchPhotos();
+    const renew = window.setInterval(fetchPhotos, 50 * 60 * 1000);
     return () => {
       live = false;
+      window.clearInterval(renew);
     };
   }, [code, photoCount]);
 
@@ -105,7 +116,24 @@ export function PublicPropertyPage() {
         </div>
       </header>
       <main className="mx-auto max-w-2xl space-y-3 px-4 pt-4">
-        {property === undefined && <p className="text-slate-600">{t('common.loading')}</p>}
+        {failed && property === undefined && (
+          <Card className="space-y-3">
+            <p className="text-slate-700">{t('publicPage.loadFailed')}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setFailed(false);
+                setAttempt((n) => n + 1);
+              }}
+              className="min-h-12 rounded-xl bg-brand-800 px-4 font-semibold text-white"
+            >
+              {t('publicPage.retry')}
+            </button>
+          </Card>
+        )}
+        {!failed && property === undefined && (
+          <p className="text-slate-600">{t('common.loading')}</p>
+        )}
         {property === null && (
           <Card className="space-y-1">
             <h1 className="text-xl font-bold text-brand-900">{t('publicPage.goneTitle')}</h1>

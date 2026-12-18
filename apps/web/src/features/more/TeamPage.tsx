@@ -10,6 +10,7 @@ import { syncNow } from '../../data/sync.ts';
 import { formatDate, label, t } from '../../i18n/index.ts';
 import { PageTop, Section } from '../shared/PageTop.tsx';
 import { useMembers } from '../shared/useMembers.ts';
+import { UsageCard } from './UsageCard.tsx';
 
 type Invitation = { id: string; email: string; role: UserRole; expires_at: string };
 
@@ -21,7 +22,7 @@ function teamError(message: string | undefined, code: string | undefined): strin
 }
 
 export function TeamPage() {
-  const { profile } = useMe();
+  const { profile, office } = useMe();
   const members = [...useMembers().values()].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
   const isAdmin = profile.role === 'admin';
   const [invites, setInvites] = useState<Invitation[]>([]);
@@ -74,6 +75,11 @@ export function TeamPage() {
   return (
     <>
       <PageTop title={t('team.title')} />
+      {isAdmin && office && (
+        <div className="px-4 pb-4">
+          <UsageCard planId={office.plan_id} />
+        </div>
+      )}
       {error && (
         <div className="px-4">
           <Notice tone="error">{error}</Notice>

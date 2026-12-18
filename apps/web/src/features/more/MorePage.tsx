@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Bell, ChevronRight, LogOut, RefreshCw, Smartphone, Users } from 'lucide-react';
+import { Bell, ChevronRight, LifeBuoy, LogOut, RefreshCw, Smartphone, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths.ts';
@@ -45,6 +45,7 @@ export function MorePage() {
       text: t('more.sync'),
       badge: waiting ? String(waiting) : null,
     },
+    { to: paths.support, icon: LifeBuoy, text: t('more.support') },
     { to: paths.diagnostics, icon: Smartphone, text: t('more.diagnostics') },
   ];
   return (

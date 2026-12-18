@@ -71,6 +71,15 @@ function NotificationRow({ item }: { item: AppNotification }) {
       message = tf('notifications.propertyMatch', { property: propertyName });
       href = propertyId ? to.property(propertyId) : null;
       break;
+    case 'change_request': {
+      const by = members.get(text(item.payload.requested_by) ?? '');
+      message = tf('notifications.changeRequest', {
+        by: by?.name ?? t('notifications.aColleague'),
+        property: propertyName,
+      });
+      href = propertyId ? to.property(propertyId) : null;
+      break;
+    }
     case 'phone_conflict': {
       const owner = members.get(text(item.payload.owner_id) ?? '');
       const by = members.get(text(item.payload.requested_by) ?? '');

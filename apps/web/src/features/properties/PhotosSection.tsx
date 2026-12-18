@@ -67,6 +67,10 @@ export function PhotosSection({ propertyId, canEdit }: { propertyId: string; can
 
   useEffect(() => {
     void load();
+    // Opened offline: load once the connection is back
+    const reload = () => void load();
+    window.addEventListener('online', reload);
+    return () => window.removeEventListener('online', reload);
   }, [load]);
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {

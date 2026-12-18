@@ -1,6 +1,7 @@
 // FR-TODAY-01: what needs doing now: overdue and due reminders, new matches, stale listings
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CalendarCheck, Clock } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { to } from '../../app/paths.ts';
 import { useMe } from '../../app/session.tsx';
@@ -16,6 +17,24 @@ import { Section } from '../shared/PageTop.tsx';
 
 const staleMs = 30 * 24 * 60 * 60 * 1000;
 const newMatchMs = 7 * 24 * 60 * 60 * 1000;
+
+// The date the screen is about, moved on at midnight and when the app comes back to the front,
+// so a page left open overnight does not keep showing yesterday
+function useToday(): string {
+  const [today, setToday] = useState(todayIso);
+  useEffect(() => {
+    const refresh = () => setToday(todayIso());
+    const midnight = new Date();
+    midnight.setHours(24, 0, 1, 0);
+    const timer = window.setTimeout(refresh, midnight.getTime() - Date.now());
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [today]);
+  return today;
+}
 
 function ReminderRow({ reminder }: { reminder: Reminder }) {
   const person = useLiveQuery(
@@ -78,7 +97,7 @@ function ReminderRow({ reminder }: { reminder: Reminder }) {
 
 export function TodayPage() {
   const { profile } = useMe();
-  const today = todayIso();
+  const today = useToday();
   const data = useLiveQuery(async () => {
     const reminders = (await db.reminders.where('user_id').equals(profile.id).toArray())
       .filter((r) => !r.deleted_at && !r.done_at)
