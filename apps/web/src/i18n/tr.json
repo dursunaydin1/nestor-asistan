@@ -223,7 +223,8 @@
     "role": "Rol",
     "usage": "Kullanım",
     "signOutUnsent": "{n} kayıt henüz sunucuya gönderilmedi. Çıkış yaparsanız bu kayıtlar bu cihazdan silinir ve geri getirilemez. Yine de çıkılsın mı?",
-    "signOutFailed": "Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin."
+    "signOutFailed": "Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "notifications": "Bildirimler"
   },
   "team": {
     "title": "Ekip",
@@ -507,7 +508,16 @@
     "noMatches": "Henüz eşleşen mülk yok. Yeni mülk eklendikçe burada görünecek.",
     "score": "Uyum %{n}",
     "invalid": "Artık uymuyor",
-    "forPerson": "{name} için talep"
+    "forPerson": "{name} için talep",
+    "maxBuildingAge": "En çok bina yaşı",
+    "floorMin": "En düşük kat",
+    "floorMax": "En yüksek kat",
+    "zoning": "İmar durumu",
+    "sharedDeed": "Hisseli tapu",
+    "sharedDeedAny": "Fark etmez",
+    "sharedDeedNo": "Hisseli tapu olmasın",
+    "floorRange": "Kat {min}–{max}",
+    "maxAgeText": "Bina en çok {n} yaşında"
   },
   "urgencies": {
     "low": "Acelesi yok",
@@ -550,7 +560,11 @@
     "area": "Alan uygun",
     "rooms": "Oda uygun",
     "region": "Bölge uygun",
-    "features": "Özellikler uygun"
+    "features": "Özellikler uygun",
+    "age": "Bina yaşı uygun",
+    "floor": "Kat uygun",
+    "zoning": "İmar uygun",
+    "deed": "Tapu uygun"
   },
   "today": {
     "overdue": "Gecikenler",
@@ -572,5 +586,64 @@
     "results": "{n} sonuç",
     "noResults": "Bu ölçütlere uyan mülk yok. Ölçütleri genişletmeyi deneyin.",
     "onlyActive": "Yalnızca aktif ilanlar"
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "emptyTitle": "Bildirim yok",
+    "emptyText": "Yeni eşleşmeler ve ofisten uyarılar burada görünür.",
+    "offline": "Bildirimler yalnızca internet bağlantısı varken görüntülenebilir.",
+    "new": "Yeni",
+    "match": "{property}, {person} için açtığınız taleple eşleşti.",
+    "propertyMatch": "{property} portföyünüz bir müşteri talebiyle eşleşti.",
+    "phoneConflict": "{by}, {owner} adlı danışmanın kayıtlı müşterisinin telefon numarasını eklemek istedi.",
+    "other": "Yeni bir bildiriminiz var.",
+    "aProperty": "Bir portföy",
+    "aColleague": "Bir ekip arkadaşı",
+    "aClient": "müşteriniz"
+  },
+  "share": {
+    "title": "Herkese açık sayfa",
+    "hint": "Mülkü müşterilere bağlantı ya da QR kodla gösterin. Sayfada adres, mal sahibi ve özel bilgiler yer almaz.",
+    "create": "Bağlantı oluştur",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "send": "Paylaş",
+    "qrAlt": "Mülk sayfasının QR kodu",
+    "qrHint": "Tabelaya ya da broşüre ekleyin",
+    "download": "QR kodunu indir",
+    "stop": "Paylaşımı durdur",
+    "stopConfirm": "Bağlantı ve QR kod çalışmayı bırakacak. Durdurulsun mu?",
+    "failed": "İşlem yapılamadı. Bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "publicPage": {
+    "goneTitle": "Bu ilan yayında değil",
+    "goneText": "Bağlantı kaldırılmış ya da mülk artık satışta veya kirada olmayabilir.",
+    "perMonth": "/ ay",
+    "contact": "İletişim",
+    "whatsapp": "WhatsApp ile yaz"
+  },
+  "photos": {
+    "title": "Fotoğraflar",
+    "add": "Fotoğraf ekle",
+    "uploading": "Yükleniyor… ({n})",
+    "alt": "Fotoğraf {n}",
+    "remove": "Fotoğraf {n} silinsin",
+    "removeConfirm": "Fotoğraf silinsin mi?",
+    "offline": "Fotoğraflar internet bağlantısı varken görüntülenir ve eklenir.",
+    "failed": "Fotoğraf yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "profile": {
+    "title": "Profil",
+    "edit": "Profili düzenle",
+    "name": "Ad soyad",
+    "phone": "Cep telefonu",
+    "phoneHint": "Paylaştığınız mülk sayfalarında müşterilerin sizi araması için gösterilir.",
+    "quiet": "Sessiz saatler",
+    "quietHint": "Bu saatlerde anlık bildirim ve e-posta gönderilmez, sabaha bırakılır.",
+    "quietStart": "Başlangıç",
+    "quietEnd": "Bitiş",
+    "quietBoth": "Başlangıç ve bitişi birlikte girin.",
+    "offline": "Profil yalnızca internet bağlantısı varken düzenlenebilir.",
+    "failed": "Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."
   }
 }

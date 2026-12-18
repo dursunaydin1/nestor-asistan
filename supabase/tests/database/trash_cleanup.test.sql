@@ -39,7 +39,8 @@ insert into public.properties (id, org_id, agent_id, kind, transactions, price_s
   ('7a020000-0000-0000-0000-000000000000', '0a000000-0000-0000-0000-000000000000', 'a2000000-0000-0000-0000-000000000000',
    'residential', '{sale}', 1000000, now() - interval '29 days');
 insert into public.property_media (org_id, property_id, kind, storage_path, public_copy_path) values
-  ('0a000000-0000-0000-0000-000000000000', '7a010000-0000-0000-0000-000000000000', 'photo', 'x1/1.webp', 'pub/1.webp');
+  ('0a000000-0000-0000-0000-000000000000', '7a010000-0000-0000-0000-000000000000', 'photo',
+   '0a000000-0000-0000-0000-000000000000/properties/7a010000-0000-0000-0000-000000000000/photo/1.webp', 'pub/1.webp');
 
 insert into app.applied_ops (op_id, table_name, row_id, applied_at) values
   ('0c000000-0000-0000-0000-000000000001', 'public.persons', '9a030000-0000-0000-0000-000000000000', now() - interval '31 days'),
@@ -55,7 +56,7 @@ select is((select count(*) from public.properties where id = '7a010000-0000-0000
 select is((select count(*) from public.properties where id = '7a020000-0000-0000-0000-000000000000')::int, 1, 'a property trashed 29 days ago stays');
 select results_eq(
   $$ select bucket, path from app.storage_purge_queue order by bucket $$,
-  $$ values ('media', 'x1/1.webp'), ('public-media', 'pub/1.webp') $$,
+  $$ values ('media', '0a000000-0000-0000-0000-000000000000/properties/7a010000-0000-0000-0000-000000000000/photo/1.webp'), ('public-media', 'pub/1.webp') $$,
   'its files are queued for removal from storage'
 );
 select is(

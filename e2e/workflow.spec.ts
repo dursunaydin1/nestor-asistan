@@ -86,10 +86,16 @@ test('records a request with regions for a customer', async ({ page, user: _user
   await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'ÜSKÜDAR' });
   await page.getByRole('button', { name: tr.request.addRegion }).click();
   await expect(page.getByText('ÜSKÜDAR, İSTANBUL')).toBeVisible();
+  await page.getByLabel(tr.request.maxBuildingAge).fill('10');
+  await page.getByLabel(tr.request.floorMin).fill('1');
+  await page.getByLabel(tr.request.floorMax).fill('5');
   await page.getByRole('button', { name: tr.common.save }).click();
 
   await expect(page.getByRole('heading', { level: 1 })).toContainText(tr.transactions.rent);
   await expect(page.getByText('≤ 40.000 TL')).toBeVisible();
+  const age = tr.request.maxAgeText.replace('{n}', '10');
+  const floors = tr.request.floorRange.replace('{min}', '1').replace('{max}', '5');
+  await expect(page.getByText(`${age} · ${floors}`)).toBeVisible();
   await expect(page.getByText('ÜSKÜDAR, İSTANBUL')).toBeVisible();
   await expect(page.getByRole('link', { name: /bekliyor/ })).toBeHidden({ timeout: 15_000 });
 });
@@ -167,4 +173,17 @@ test('the server matches a new request with a listing', async ({ page, user: _us
     .getByRole('link', { name: tr.nav.today })
     .click();
   await expect(page.getByRole('heading', { name: tr.today.newMatches })).toBeVisible();
+
+  // The match also arrives as an in-app notification, read once the list is opened
+  await page.goto('/daha-fazla');
+  const notifications = page.getByRole('link', { name: new RegExp(tr.more.notifications) });
+  await expect(notifications).toContainText('1');
+  await notifications.click();
+  const message = tr.notifications.match
+    .replace('{property}', 'Kuzguncuk’ta bahçeli 2+1')
+    .replace('{person}', 'Selin Arslan');
+  await page.getByRole('link', { name: message }).click();
+  await expect(page.getByText('Kuzguncuk’ta bahçeli 2+1')).toBeVisible();
+  await page.goto('/daha-fazla');
+  await expect(page.getByRole('link', { name: tr.more.notifications, exact: true })).toBeVisible();
 });

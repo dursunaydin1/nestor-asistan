@@ -11,6 +11,14 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     Component: InvitePage,
   },
+  // A shared property, for anyone (M10)
+  {
+    path: paths.publicProperty,
+    errorElement: <RouteError />,
+    lazy: async () => ({
+      Component: (await import('../features/public/PublicPropertyPage.tsx')).PublicPropertyPage,
+    }),
+  },
   // Device check works before sign-in (ADR-0002)
   {
     path: paths.diagnostics,
@@ -95,6 +103,14 @@ export const router = createBrowserRouter([
           {
             path: paths.sync,
             lazy: screens.sync,
+          },
+          {
+            path: paths.profile,
+            lazy: screens.profile,
+          },
+          {
+            path: paths.notifications,
+            lazy: screens.notifications,
           },
           {
             path: '*',

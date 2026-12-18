@@ -61,14 +61,15 @@ select is(
   2,
   'every office gets a usage row'
 );
--- Rule 15: anon may execute only the public functions allowed here (none yet;
--- get_public_property and record_public_event join this list in M10)
+-- Rule 15: anon may execute only the public functions allowed here (M10: the public
+-- property page)
 select is_empty(
   $$ select n.nspname || '.' || p.proname
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname in ('public', 'app')
-       and has_function_privilege('anon', p.oid, 'execute') $$,
-  'anon can execute no function in public or app'
+       and has_function_privilege('anon', p.oid, 'execute')
+       and (n.nspname, p.proname) not in (('public', 'public_property')) $$,
+  'anon can execute no function in public or app but the allowed ones'
 );
 
 -- ---------------------------------------------------------------- staff a2

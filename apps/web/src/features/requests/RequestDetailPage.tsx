@@ -57,6 +57,19 @@ export function RequestDetailPage() {
     void navigate(-1);
   }
 
+  const prefs = request.preferences;
+  const floors =
+    prefs.floor_min !== undefined || prefs.floor_max !== undefined
+      ? tf('request.floorRange', { min: prefs.floor_min ?? '…', max: prefs.floor_max ?? '…' })
+      : null;
+  const wishes = [
+    prefs.max_building_age !== undefined
+      ? tf('request.maxAgeText', { n: prefs.max_building_age })
+      : null,
+    floors,
+    prefs.zoning?.length ? prefs.zoning.map((z) => label('options.zoning', z)).join(', ') : null,
+    prefs.shared_deed_ok === false ? t('request.sharedDeedNo') : null,
+  ].filter((wish): wish is string => wish !== null);
   return (
     <>
       <PageTop
@@ -107,6 +120,7 @@ export function RequestDetailPage() {
                 .join(', ')}
             </p>
           ) : null}
+          {wishes.length > 0 && <p>{wishes.join(' · ')}</p>}
           {request.notes && <p className="whitespace-pre-wrap text-slate-700">{request.notes}</p>}
         </Card>
       </div>

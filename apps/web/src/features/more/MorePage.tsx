@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronRight, LogOut, RefreshCw, Smartphone, Users } from 'lucide-react';
+import { Bell, ChevronRight, LogOut, RefreshCw, Smartphone, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths.ts';
 import { signOut, useMe } from '../../app/session.tsx';
@@ -8,6 +9,7 @@ import { Badge, Button, Card } from '../../components/ui.tsx';
 import { db } from '../../data/db.ts';
 import { syncNow } from '../../data/sync.ts';
 import { label, t, tf } from '../../i18n/index.ts';
+import { unreadNotifications } from './NotificationsPage.tsx';
 
 // Sign-out clears this device (shared phones); unsent work goes with it, so try to send it first
 // and ask before anything is lost
@@ -25,7 +27,17 @@ async function confirmSignOut(): Promise<void> {
 export function MorePage() {
   const { profile, office, email } = useMe();
   const waiting = useLiveQuery(() => db.outbox.count(), []);
+  const [unread, setUnread] = useState<number | null>(null);
+  useEffect(() => {
+    void unreadNotifications().then(setUnread);
+  }, []);
   const links = [
+    {
+      to: paths.notifications,
+      icon: Bell,
+      text: t('more.notifications'),
+      badge: unread ? String(unread) : null,
+    },
     { to: paths.team, icon: Users, text: t('more.team') },
     {
       to: paths.sync,
@@ -40,7 +52,12 @@ export function MorePage() {
       <PageHeader title={t('pages.more.title')} />
       <div className="space-y-4 px-4">
         <Card className="space-y-1">
-          <p className="text-lg font-semibold text-brand-900">{profile.name}</p>
+          <p className="flex items-center justify-between gap-2">
+            <span className="text-lg font-semibold text-brand-900">{profile.name}</span>
+            <Link to={paths.profile} className="text-sm font-semibold text-brand-800 underline">
+              {t('profile.edit')}
+            </Link>
+          </p>
           <p className="text-sm text-slate-600">{email}</p>
           <p className="flex flex-wrap items-center gap-2 pt-1 text-sm">
             <Badge tone="brand">{label('roles', profile.role)}</Badge>

@@ -18,6 +18,8 @@ import { useRegionLabel } from '../shared/regions.ts';
 import { useMembers } from '../shared/useMembers.ts';
 import { detailFields } from './detailFields.ts';
 import { mainPrice } from './PropertyCard.tsx';
+import { PhotosSection } from './PhotosSection.tsx';
+import { ShareSection } from './ShareSection.tsx';
 
 const staleMs = 30 * 24 * 60 * 60 * 1000;
 
@@ -216,7 +218,9 @@ export function PropertyDetailPage() {
         )}
       </div>
 
+      {property.version > 0 && <PhotosSection propertyId={id} canEdit={canEdit} />}
       {canEdit && <OwnersSection propertyId={id} />}
+      {canEdit && property.version > 0 && <ShareSection propertyId={id} />}
 
       {canEdit ? (
         <Section
