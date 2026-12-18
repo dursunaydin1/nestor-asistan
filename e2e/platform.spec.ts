@@ -32,7 +32,11 @@ test('the platform admin answers support and manages an office', async ({
   await expect(ticket.getByText(`Zeynep Yönetici · ${officeName}`, { exact: false })).toBeVisible();
   await ticket.getByLabel(tr.platform.answer).fill('Ayarlar > Paket bölümünden');
   await ticket.getByRole('button', { name: tr.platform.reply }).click();
-  await expect(page.getByText('Ayarlar > Paket bölümünden')).toBeVisible();
+  // The answer shows on this ticket (other runs may have answered theirs the same way)
+  await expect(
+    ticket.getByRole('paragraph').filter({ hasText: 'Ayarlar > Paket bölümünden' }),
+  ).toBeVisible();
+  await expect(ticket.getByLabel(tr.platform.answer)).toHaveValue('');
 
   const office = page.locator(card, { has: page.getByText(officeName, { exact: true }) });
   await office.getByLabel(tr.more.plan).selectOption('standard');

@@ -38,7 +38,7 @@ export async function isPlatformAdmin(): Promise<boolean> {
   return Boolean(data);
 }
 
-function OfficeRow({ office, onSaved }: { office: Office; onSaved: () => void }) {
+function OfficeRow({ office, onSaved }: { office: Office; onSaved: () => Promise<void> }) {
   const [plan, setPlan] = useState(office.plan_id);
   const [status, setStatus] = useState(office.status);
   const [state, setState] = useState<'idle' | 'saving' | 'failed'>('idle');
@@ -51,8 +51,9 @@ function OfficeRow({ office, onSaved }: { office: Office; onSaved: () => void })
       p_plan_id: plan,
       p_status: status,
     });
+    // Inputs stay locked until the list is reloaded, so no choice made meanwhile is lost
+    if (!error) await onSaved();
     setState(error ? 'failed' : 'idle');
-    if (!error) onSaved();
   }
 
   return (
@@ -82,12 +83,14 @@ function OfficeRow({ office, onSaved }: { office: Office; onSaved: () => void })
               label={t('more.plan')}
               value={plan}
               onChange={(event) => setPlan(event.target.value)}
+              disabled={state === 'saving'}
               options={plans.map((id) => ({ value: id, label: label('plans', id) }))}
             />
             <SelectInput
               label={t('platform.status')}
               value={status}
               onChange={(event) => setStatus(event.target.value as Office['status'])}
+              disabled={state === 'saving'}
               options={(['active', 'suspended'] as const).map((value) => ({
                 value,
                 label: label('officeStatus', value),
@@ -106,7 +109,7 @@ function OfficeRow({ office, onSaved }: { office: Office; onSaved: () => void })
   );
 }
 
-function TicketRow({ ticket, onSaved }: { ticket: Ticket; onSaved: () => void }) {
+function TicketRow({ ticket, onSaved }: { ticket: Ticket; onSaved: () => Promise<void> }) {
   const [answer, setAnswer] = useState('');
   const [state, setState] = useState<'idle' | 'saving' | 'failed'>('idle');
 
@@ -117,11 +120,11 @@ function TicketRow({ ticket, onSaved }: { ticket: Ticket; onSaved: () => void })
       p_answer: answer,
       p_close: close,
     });
-    setState(error ? 'failed' : 'idle');
     if (!error) {
       setAnswer('');
-      onSaved();
+      await onSaved();
     }
+    setState(error ? 'failed' : 'idle');
   }
 
   return (
@@ -147,6 +150,7 @@ function TicketRow({ ticket, onSaved }: { ticket: Ticket; onSaved: () => void })
             label={t('platform.answer')}
             value={answer}
             onChange={(event) => setAnswer(event.target.value)}
+            disabled={state === 'saving'}
             maxLength={5000}
           />
           {state === 'failed' && <Notice tone="error">{t('team.errors.generic')}</Notice>}
@@ -177,6 +181,7 @@ export function PlatformPage() {
   const [offices, setOffices] = useState<Office[] | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [denied, setDenied] = useState(false);
+  const [ticketsFailed, setTicketsFailed] = useState(false);
 
   const load = useCallback(async () => {
     if (!navigator.onLine) return;
@@ -188,8 +193,11 @@ export function PlatformPage() {
       setDenied(true);
       return;
     }
+    setDenied(false);
     setOffices(officeResult.data as Office[]);
-    setTickets((ticketResult.data ?? []) as Ticket[]);
+    // A failed ticket load keeps what was shown and says so, rather than showing none
+    setTicketsFailed(Boolean(ticketResult.error));
+    if (!ticketResult.error) setTickets((ticketResult.data ?? []) as Ticket[]);
   }, []);
 
   useEffect(() => {
@@ -208,20 +216,24 @@ export function PlatformPage() {
       {offices && (
         <>
           <Section title={tf('platform.tickets', { n: open })}>
-            {tickets.length === 0 && (
+            {ticketsFailed && (
+              <div className="space-y-2">
+                <Notice tone="error">{t('platform.ticketsFailed')}</Notice>
+                <Button variant="secondary" onClick={() => void load()}>
+                  {t('errors.retry')}
+                </Button>
+              </div>
+            )}
+            {!ticketsFailed && tickets.length === 0 && (
               <p className="text-sm text-slate-600">{t('platform.noTickets')}</p>
             )}
             {tickets.map((ticket) => (
-              <TicketRow key={ticket.id} ticket={ticket} onSaved={() => void load()} />
+              <TicketRow key={ticket.id} ticket={ticket} onSaved={load} />
             ))}
           </Section>
           <Section title={tf('platform.offices', { n: offices.length })}>
             {offices.map((office) => (
-              <OfficeRow
-                key={`${office.id}/${office.plan_id}/${office.status}`}
-                office={office}
-                onSaved={() => void load()}
-              />
+              <OfficeRow key={office.id} office={office} onSaved={load} />
             ))}
           </Section>
         </>

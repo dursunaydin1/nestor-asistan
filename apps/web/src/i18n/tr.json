@@ -709,7 +709,8 @@
     "tickets": "Destek talepleri ({n} açık)",
     "noTickets": "Destek talebi yok.",
     "offices": "Ofisler ({n})",
-    "denied": "Bu sayfa yalnızca platform yöneticilerine açıktır."
+    "denied": "Bu sayfa yalnızca platform yöneticilerine açıktır.",
+    "ticketsFailed": "Destek talepleri yüklenemedi."
   },
   "notificationPrefs": {
     "title": "Bildirim tercihleri",
@@ -722,6 +723,7 @@
       "property_match": "Mülküme uyan talep",
       "change_request": "Düzeltme istekleri",
       "phone_conflict": "Telefon çakışmaları"
-    }
+    },
+    "loadFailed": "Bildirim tercihleri yüklenemedi."
   }
 }

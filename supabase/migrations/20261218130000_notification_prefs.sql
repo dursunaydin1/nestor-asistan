@@ -69,13 +69,27 @@ $$;
 create trigger route before insert on public.notifications
   for each row execute function app.route_notification();
 
--- Only the known keys, with the right types (written by the client)
+-- Only the known keys, with the right types (written by the client). Existing rows are cleaned
+-- first and the check is validated: a check left NOT VALID still applies to every later update
+-- of an old row, so one stray key would block set_member from changing that member.
+update public.profiles
+set notification_prefs = (
+  select coalesce(jsonb_object_agg(e.key, e.value), '{}'::jsonb)
+  from jsonb_each(notification_prefs) as e
+  where (e.key in ('push', 'email') and jsonb_typeof(e.value) = 'boolean')
+     or (e.key = 'muted' and jsonb_typeof(e.value) = 'array')
+)
+where notification_prefs - array['push', 'email', 'muted'] <> '{}'::jsonb
+   or (notification_prefs ? 'push' and jsonb_typeof(notification_prefs -> 'push') <> 'boolean')
+   or (notification_prefs ? 'email' and jsonb_typeof(notification_prefs -> 'email') <> 'boolean')
+   or (notification_prefs ? 'muted' and jsonb_typeof(notification_prefs -> 'muted') <> 'array');
+
 alter table public.profiles add constraint profiles_notification_prefs_shape check (
   (not notification_prefs ? 'push' or jsonb_typeof(notification_prefs -> 'push') = 'boolean')
   and (not notification_prefs ? 'email' or jsonb_typeof(notification_prefs -> 'email') = 'boolean')
   and (not notification_prefs ? 'muted' or jsonb_typeof(notification_prefs -> 'muted') = 'array')
   and notification_prefs - array['push', 'email', 'muted'] = '{}'::jsonb
-) not valid;
+);
 
 revoke execute on function app.notification_channels(jsonb, text),
   app.notification_send_at(time, time, timestamptz), app.route_notification()

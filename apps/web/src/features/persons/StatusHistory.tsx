@@ -8,10 +8,22 @@ type Change = { id: string; old_status: string | null; new_status: string; chang
 
 export function StatusHistory({ personId, version }: { personId: string; version: number }) {
   const [changes, setChanges] = useState<Change[]>([]);
+  // Opened offline: load once the connection is back
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => {
+      window.removeEventListener('online', up);
+      window.removeEventListener('offline', down);
+    };
+  }, []);
 
   // Reloaded when the synced row changes, so a status set here appears once it reaches the server
   useEffect(() => {
-    if (!navigator.onLine) return;
+    if (!online) return;
     let live = true;
     void supabase
       .from('person_status_history')
@@ -26,7 +38,7 @@ export function StatusHistory({ personId, version }: { personId: string; version
     return () => {
       live = false;
     };
-  }, [personId, version]);
+  }, [personId, version, online]);
 
   if (!changes.length) return null;
   return (

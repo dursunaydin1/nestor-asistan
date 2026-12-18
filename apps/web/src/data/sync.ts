@@ -141,9 +141,22 @@ async function push(gen: number): Promise<number> {
     }
 
     const server = (data as Row[] | null)?.[0];
-    // No row back on a first attempt is not an earlier success: the server refused it silently
-    // (row hidden by RLS, office read-only). Keep it visible instead of dropping the edit.
-    if (!server && !entry.attempted) {
+    // No row back is an earlier success only if the server claimed this op id before; otherwise
+    // it refused silently (row hidden by RLS, office read-only or suspended meanwhile). Keep a
+    // refusal visible instead of dropping the edit.
+    let appliedBefore = false;
+    if (!server && entry.attempted) {
+      const claimed = await supabase
+        .rpc('op_applied', { p_op_id: entry.opId })
+        .abortSignal(timeout());
+      check(gen);
+      if (claimed.error) {
+        await db.outbox.update(seq, { status: 'pending' });
+        throw new RetryLater(claimed.error.message);
+      }
+      appliedBefore = claimed.data === true;
+    }
+    if (!server && !appliedBefore) {
       await db.outbox.update(seq, {
         status: 'attention',
         problem: 'forbidden',
