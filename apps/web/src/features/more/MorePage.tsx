@@ -1,5 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Bell, ChevronRight, LifeBuoy, LogOut, RefreshCw, Smartphone, Users } from 'lucide-react';
+import {
+  Bell,
+  ChevronRight,
+  LifeBuoy,
+  LogOut,
+  RefreshCw,
+  ShieldCheck,
+  Smartphone,
+  Users,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { paths } from '../../app/paths.ts';
@@ -10,6 +19,7 @@ import { db } from '../../data/db.ts';
 import { syncNow } from '../../data/sync.ts';
 import { label, t, tf } from '../../i18n/index.ts';
 import { unreadNotifications } from './NotificationsPage.tsx';
+import { isPlatformAdmin } from './PlatformPage.tsx';
 
 // Sign-out clears this device (shared phones); unsent work goes with it, so try to send it first
 // and ask before anything is lost
@@ -28,8 +38,10 @@ export function MorePage() {
   const { profile, office, email } = useMe();
   const waiting = useLiveQuery(() => db.outbox.count(), []);
   const [unread, setUnread] = useState<number | null>(null);
+  const [platform, setPlatform] = useState(false);
   useEffect(() => {
     void unreadNotifications().then(setUnread);
+    void isPlatformAdmin().then(setPlatform);
   }, []);
   const links = [
     {
@@ -47,6 +59,7 @@ export function MorePage() {
     },
     { to: paths.support, icon: LifeBuoy, text: t('more.support') },
     { to: paths.diagnostics, icon: Smartphone, text: t('more.diagnostics') },
+    ...(platform ? [{ to: paths.platform, icon: ShieldCheck, text: t('more.platform') }] : []),
   ];
   return (
     <>

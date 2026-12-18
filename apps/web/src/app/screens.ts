@@ -45,6 +45,9 @@ export const screens = {
   support: async () => ({
     Component: (await import('../features/more/SupportPage.tsx')).SupportPage,
   }),
+  platform: async () => ({
+    Component: (await import('../features/more/PlatformPage.tsx')).PlatformPage,
+  }),
 } satisfies Record<string, Loader>;
 
 let prefetched = false;

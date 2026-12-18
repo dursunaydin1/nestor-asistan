@@ -13,6 +13,7 @@ type Ticket = {
   subject: string;
   message: string;
   status: 'open' | 'answered' | 'closed';
+  answer: string | null;
   created_at: string;
 };
 
@@ -31,7 +32,7 @@ export function SupportPage() {
     if (!navigator.onLine) return;
     const { data } = await supabase
       .from('support_tickets')
-      .select('id, subject, message, status, created_at')
+      .select('id, subject, message, status, answer, created_at')
       .order('created_at', { ascending: false })
       .limit(50);
     setTickets((data ?? []) as Ticket[]);
@@ -118,6 +119,12 @@ export function SupportPage() {
               <Badge tone={tones[ticket.status]}>{label('supportStatus', ticket.status)}</Badge>
             </p>
             <p className="text-sm whitespace-pre-wrap text-slate-700">{ticket.message}</p>
+            {ticket.answer && (
+              <div className="rounded-xl bg-brand-50 px-3 py-2 text-sm text-brand-900">
+                <span className="block text-xs font-semibold">{t('support.answer')}</span>
+                <span className="whitespace-pre-wrap">{ticket.answer}</span>
+              </div>
+            )}
             <p className="text-xs text-slate-600">{formatDateTime(ticket.created_at)}</p>
           </Card>
         ))}
