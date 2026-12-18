@@ -620,7 +620,9 @@
     "goneText": "Bağlantı kaldırılmış ya da mülk artık satışta veya kirada olmayabilir.",
     "perMonth": "/ ay",
     "contact": "İletişim",
-    "whatsapp": "WhatsApp ile yaz"
+    "whatsapp": "WhatsApp ile yaz",
+    "loadFailed": "İlan şu an açılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "retry": "Tekrar dene"
   },
   "photos": {
     "title": "Fotoğraflar",
