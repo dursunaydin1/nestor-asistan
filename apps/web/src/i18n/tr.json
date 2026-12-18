@@ -225,7 +225,8 @@
     "signOutUnsent": "{n} kayıt henüz sunucuya gönderilmedi. Çıkış yaparsanız bu kayıtlar bu cihazdan silinir ve geri getirilemez. Yine de çıkılsın mı?",
     "signOutFailed": "Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
     "notifications": "Bildirimler",
-    "support": "Destek"
+    "support": "Destek",
+    "platform": "Platform yönetimi"
   },
   "team": {
     "title": "Ekip",
@@ -663,7 +664,8 @@
     "offline": "Destek talebi göndermek için internet bağlantısı gerekir.",
     "mine": "Taleplerim",
     "emptyTitle": "Henüz destek talebiniz yok",
-    "emptyText": "Bir sorun ya da öneriniz olursa yukarıdan yazabilirsiniz."
+    "emptyText": "Bir sorun ya da öneriniz olursa yukarıdan yazabilirsiniz.",
+    "answer": "Yanıt"
   },
   "supportStatus": {
     "open": "Açık",
@@ -690,5 +692,22 @@
     "title": "Düzeltme istekleri",
     "done": "Yapıldı",
     "dismiss": "Gerek yok"
+  },
+  "officeStatus": {
+    "active": "Aktif",
+    "suspended": "Askıda",
+    "closing": "Kapanıyor"
+  },
+  "platform": {
+    "title": "Platform yönetimi",
+    "status": "Durum",
+    "counts": "{users} kullanıcı · {properties} portföy · {requests} talep",
+    "answer": "Yanıt",
+    "reply": "Yanıtla",
+    "close": "Kapat",
+    "tickets": "Destek talepleri ({n} açık)",
+    "noTickets": "Destek talebi yok.",
+    "offices": "Ofisler ({n})",
+    "denied": "Bu sayfa yalnızca platform yöneticilerine açıktır."
   }
 }

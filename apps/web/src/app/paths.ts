@@ -14,6 +14,7 @@ export const paths = {
   notifications: '/daha-fazla/bildirimler',
   profile: '/daha-fazla/profil',
   support: '/daha-fazla/destek',
+  platform: '/daha-fazla/platform',
   invite: '/davet',
   // Public page of a shared property (M10); the code is not the office number
   publicProperty: '/p/:code',
