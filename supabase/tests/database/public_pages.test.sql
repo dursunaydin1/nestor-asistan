@@ -3,7 +3,7 @@
 -- All data is synthetic and rolled back. CI only (ADR-0003).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('d1000000-0000-0000-0000-000000000000', 'd1@example.test'),
@@ -74,10 +74,22 @@ reset role;
 insert into public.property_media (org_id, property_id, kind, storage_path) values
   ('0d000000-0000-0000-0000-000000000000', '7d100000-0000-0000-0000-000000000000', 'photo',
    '0d000000-0000-0000-0000-000000000000/properties/7d100000-0000-0000-0000-000000000000/photo/a.jpg');
+select throws_ok(
+  $$ insert into public.property_media (org_id, property_id, kind, storage_path) values
+       ('0d000000-0000-0000-0000-000000000000', '7d100000-0000-0000-0000-000000000000', 'photo',
+        '0e000000-0000-0000-0000-000000000000/properties/7e100000-0000-0000-0000-000000000000/doc/contract.pdf') $$,
+  '23514', null, 'a media row cannot point at another office''s file'
+);
+-- A row that slipped in before the check (dropped here, rolled back) is still never signed
+alter table public.property_media drop constraint property_media_own_path;
+insert into public.property_media (org_id, property_id, kind, storage_path) values
+  ('0d000000-0000-0000-0000-000000000000', '7d100000-0000-0000-0000-000000000000', 'photo',
+   '0d000000-0000-0000-0000-000000000000/properties/7d100000-0000-0000-0000-000000000000/photo/../doc/x.pdf');
 set local role service_role;
 select is(
-  cardinality(public.public_property_photos(current_setting('test.code'))), 1,
-  'the server gets the photo paths of an open page'
+  public.public_property_photos(current_setting('test.code')),
+  array['0d000000-0000-0000-0000-000000000000/properties/7d100000-0000-0000-0000-000000000000/photo/a.jpg'],
+  'the server gets only the page''s own photo paths'
 );
 
 -- The page closes when the listing is sold, and when the agent stops sharing

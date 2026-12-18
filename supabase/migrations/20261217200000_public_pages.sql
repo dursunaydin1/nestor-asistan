@@ -123,6 +123,13 @@ as $$
     and o.status = 'active'
 $$;
 
+-- A media row may only point into its own property's folder ({org}/properties/{id}/{kind}/),
+-- so nothing signed for a property's page can be another property's or office's file
+alter table public.property_media add constraint property_media_own_path check (
+  starts_with(storage_path, org_id::text || '/properties/' || property_id::text || '/' || kind || '/')
+  and strpos(storage_path, '..') = 0
+);
+
 -- Storage paths of the page's photos, for the public-photos edge function only: it turns them
 -- into short-lived links, so photos stay in the private bucket and stop with the page
 create function public.public_property_photos(p_code text) returns text[]
@@ -141,6 +148,9 @@ as $$
     and p.status = 'active' and p.deleted_at is null
     and o.status = 'active'
     and m.kind = 'photo' and m.deleted_at is null
+    -- Only files in this property's own photo folder, whatever a row claims
+    and starts_with(m.storage_path, p.org_id::text || '/properties/' || p.id::text || '/photo/')
+    and strpos(m.storage_path, '..') = 0
 $$;
 
 revoke all on function

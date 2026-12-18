@@ -47,8 +47,10 @@ insert into public.property_private (id, org_id, min_price_sale, min_price_rent)
 insert into public.property_owners (org_id, property_id, person_id, is_contact) values
   ('0a000000-0000-0000-0000-000000000000', '7a300000-0000-0000-0000-000000000000', '9a300000-0000-0000-0000-000000000000', true);
 insert into public.property_media (org_id, property_id, kind, storage_path) values
-  ('0a000000-0000-0000-0000-000000000000', '7a300000-0000-0000-0000-000000000000', 'photo', 'x3/1.webp'),
-  ('0a000000-0000-0000-0000-000000000000', '7a300000-0000-0000-0000-000000000000', 'doc', 'x3/tapu.pdf');
+  ('0a000000-0000-0000-0000-000000000000', '7a300000-0000-0000-0000-000000000000', 'photo',
+   '0a000000-0000-0000-0000-000000000000/properties/7a300000-0000-0000-0000-000000000000/photo/1.webp'),
+  ('0a000000-0000-0000-0000-000000000000', '7a300000-0000-0000-0000-000000000000', 'doc',
+   '0a000000-0000-0000-0000-000000000000/properties/7a300000-0000-0000-0000-000000000000/doc/tapu.pdf');
 
 -- ---------------------------------------------------------------- staff a2
 set local role authenticated;
@@ -85,7 +87,8 @@ select throws_ok(
 );
 select throws_ok(
   $$ insert into public.property_media (property_id, kind, storage_path)
-     values ('7a300000-0000-0000-0000-000000000000', 'photo', 'x') $$,
+     values ('7a300000-0000-0000-0000-000000000000', 'photo',
+             '0a000000-0000-0000-0000-000000000000/properties/7a300000-0000-0000-0000-000000000000/photo/2.webp') $$,
   '42501', null, 'staff cannot add media to a colleague''s property'
 );
 

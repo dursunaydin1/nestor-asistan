@@ -128,11 +128,14 @@ export function NotificationsPage() {
         return;
       }
       setItems(data as AppNotification[]);
-      // Opening the list reads them; the "new" marks stay until the next visit
-      if (data.some((item) => !item.read_at)) {
+      // Opening the list reads what it shows (not older ones past the page, nor ones that
+      // arrived meanwhile); the "new" marks stay until the next visit
+      const unread = data.filter((item) => !item.read_at).map((item) => item.id);
+      if (unread.length) {
         await supabase
           .from('notifications')
           .update({ read_at: new Date().toISOString() })
+          .in('id', unread)
           .is('read_at', null);
       }
     })();
