@@ -600,7 +600,8 @@
     "other": "Yeni bir bildiriminiz var.",
     "aProperty": "Bir portföy",
     "aColleague": "Bir ekip arkadaşı",
-    "aClient": "müşteriniz"
+    "aClient": "müşteriniz",
+    "changeRequest": "{by}, {property} için düzeltme istedi"
   },
   "share": {
     "title": "Herkese açık sayfa",
@@ -684,5 +685,10 @@
       "rent": "Kira",
       "transfer": "Devir bedeli"
     }
+  },
+  "changeRequests": {
+    "title": "Düzeltme istekleri",
+    "done": "Yapıldı",
+    "dismiss": "Gerek yok"
   }
 }

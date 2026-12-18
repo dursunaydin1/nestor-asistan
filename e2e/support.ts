@@ -71,6 +71,35 @@ export async function signIn(page: Page, user: TestUser): Promise<void> {
   );
 }
 
+// Inserts a row as the user, through the same REST API and RLS as the app
+export async function insertAs(
+  user: TestUser,
+  table: string,
+  row: Record<string, unknown>,
+): Promise<void> {
+  await call(`/rest/v1/${table}`, { method: 'POST', token: user.token, body: JSON.stringify(row) });
+}
+
+// A second member of the admin's office: the office moves to a plan with room for them, then
+// the admin invites them and they accept
+export async function addColleague(admin: TestUser, name: string): Promise<TestUser> {
+  const adminId = (admin.session.user as { id: string }).id;
+  const [profile] = (await call(`/rest/v1/profiles?id=eq.${adminId}&select=org_id`, {
+    key: serviceKey,
+  })) as { org_id: string }[];
+  await call(`/rest/v1/organizations?id=eq.${profile?.org_id}`, {
+    method: 'PATCH',
+    key: serviceKey,
+    body: JSON.stringify({ plan_id: 'standard' }),
+  });
+  const colleague = await createUser();
+  const invitation = (await rpc(admin, 'create_invitation', { p_email: colleague.email })) as {
+    token: string;
+  };
+  await rpc(colleague, 'accept_invitation', { p_token: invitation.token, p_user_name: name });
+  return colleague;
+}
+
 // Sample regions (scripts/import-regions/fixtures/sample.csv), loaded once per run
 export async function seedRegions(): Promise<void> {
   const upsert = (table: string, rows: unknown[]) =>

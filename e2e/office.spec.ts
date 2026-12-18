@@ -1,7 +1,7 @@
 // Office tools that live online: support requests, plan usage, sign-in history and the price
 // and status history of a listing
 import tr from '../apps/web/src/i18n/tr.json' with { type: 'json' };
-import { expect, test } from './support.ts';
+import { addColleague, expect, insertAs, test } from './support.ts';
 
 test('a user writes to support and sees the request', async ({ page, user: _user }) => {
   await page.goto('/daha-fazla');
@@ -55,4 +55,41 @@ test('a listing shows its price and status history', async ({ page, user: _user 
     await page.reload();
     await expect(page.getByText(change)).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 20_000 });
+});
+
+test('a colleague asks the agent to fix a listing', async ({ page, user }) => {
+  await page.goto('/portfoy/yeni');
+  await page.getByLabel(tr.property.priceSale).fill('2.500.000');
+  await page.getByLabel(tr.property.title).fill('Düzeltilecek daire');
+  await page.getByRole('button', { name: tr.common.save }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Düzeltilecek daire');
+  const propertyId = page.url().split('/').pop() ?? '';
+  // The request refers to the listing on the server, so wait for it to sync
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByRole('heading', { name: tr.history.title })).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 20_000 });
+
+  const colleague = await addColleague(user, 'Mehmet Danışman');
+  await insertAs(colleague, 'property_change_requests', {
+    property_id: propertyId,
+    note: 'Fiyat 2.400.000 oldu',
+  });
+
+  await page.goto('/daha-fazla/bildirimler');
+  const notice = tr.notifications.changeRequest
+    .replace('{by}', 'Mehmet Danışman')
+    .replace('{property}', 'Düzeltilecek daire');
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText(notice)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+  await page.getByText(notice).click();
+
+  await expect(page.getByRole('heading', { name: tr.changeRequests.title })).toBeVisible();
+  await expect(page.getByText('Fiyat 2.400.000 oldu')).toBeVisible();
+  await page.getByRole('button', { name: tr.changeRequests.done }).click();
+  await expect(page.getByRole('heading', { name: tr.changeRequests.title })).toHaveCount(0);
 });
