@@ -42,6 +42,9 @@ export const screens = {
   notifications: async () => ({
     Component: (await import('../features/more/NotificationsPage.tsx')).NotificationsPage,
   }),
+  support: async () => ({
+    Component: (await import('../features/more/SupportPage.tsx')).SupportPage,
+  }),
 } satisfies Record<string, Loader>;
 
 let prefetched = false;

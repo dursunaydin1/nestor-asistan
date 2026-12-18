@@ -18,6 +18,7 @@ import { useRegionLabel } from '../shared/regions.ts';
 import { useMembers } from '../shared/useMembers.ts';
 import { detailFields } from './detailFields.ts';
 import { mainPrice } from './PropertyCard.tsx';
+import { HistorySection } from './HistorySection.tsx';
 import { PhotosSection } from './PhotosSection.tsx';
 import { ShareSection } from './ShareSection.tsx';
 
@@ -221,6 +222,7 @@ export function PropertyDetailPage() {
       {property.version > 0 && <PhotosSection propertyId={id} canEdit={canEdit} />}
       {canEdit && <OwnersSection propertyId={id} />}
       {canEdit && property.version > 0 && <ShareSection propertyId={id} />}
+      {property.version > 0 && <HistorySection propertyId={id} />}
 
       {canEdit ? (
         <Section

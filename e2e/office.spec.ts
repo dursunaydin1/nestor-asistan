@@ -1,0 +1,58 @@
+// Office tools that live online: support requests, plan usage, sign-in history and the price
+// and status history of a listing
+import tr from '../apps/web/src/i18n/tr.json' with { type: 'json' };
+import { expect, test } from './support.ts';
+
+test('a user writes to support and sees the request', async ({ page, user: _user }) => {
+  await page.goto('/daha-fazla');
+  await page.getByRole('link', { name: tr.more.support }).click();
+  await page.getByRole('button', { name: tr.support.send }).click();
+  await expect(page.getByText(tr.validation.required).first()).toBeVisible();
+  await page.getByLabel(tr.support.subject).fill('Fatura sorusu');
+  await page.getByLabel(tr.support.message).fill('Paket yükseltme nasıl yapılır?');
+  await page.getByRole('button', { name: tr.support.send }).click();
+  await expect(page.getByText(tr.support.sent)).toBeVisible();
+  await expect(page.getByText('Fatura sorusu')).toBeVisible();
+  await expect(page.getByText(tr.supportStatus.open)).toBeVisible();
+});
+
+test('an admin sees plan usage and their sign-ins', async ({ page, user: _user }) => {
+  await page.goto('/daha-fazla/ekip');
+  await expect(page.getByText(tr.usage.title)).toBeVisible();
+  await expect(page.getByRole('meter', { name: tr.usage.users })).toHaveAttribute(
+    'aria-valuenow',
+    '1',
+  );
+
+  await page.goto('/daha-fazla/profil');
+  await expect(page.getByRole('heading', { name: tr.profile.logins })).toBeVisible();
+  await expect(page.getByText(tr.profile.thisDevice)).toHaveCount(1);
+});
+
+test('a listing shows its price and status history', async ({ page, user: _user }) => {
+  await page.goto('/portfoy/yeni');
+  await page.getByLabel(tr.property.priceSale).fill('2.000.000');
+  await page.getByLabel(tr.property.title).fill('Geçmişi olan daire');
+  await page.getByRole('button', { name: tr.common.save }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Geçmişi olan daire');
+  const detail = page.url();
+
+  // History is read from the server, so wait for the listing to sync before changing it
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByRole('heading', { name: tr.history.title })).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 20_000 });
+
+  await page.goto(`${detail}/duzenle`);
+  await page.getByLabel(tr.property.priceSale).fill('1.850.000');
+  await page.getByRole('button', { name: tr.common.save }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Geçmişi olan daire');
+
+  const change = `${tr.history.priceKinds.sale}: 2.000.000 TL → 1.850.000 TL`;
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText(change)).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+});

@@ -113,6 +113,10 @@ export const router = createBrowserRouter([
             lazy: screens.notifications,
           },
           {
+            path: paths.support,
+            lazy: screens.support,
+          },
+          {
             path: '*',
             element: <RouteError />,
             loader: () => {

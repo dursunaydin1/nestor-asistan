@@ -224,7 +224,8 @@
     "usage": "Kullanım",
     "signOutUnsent": "{n} kayıt henüz sunucuya gönderilmedi. Çıkış yaparsanız bu kayıtlar bu cihazdan silinir ve geri getirilemez. Yine de çıkılsın mı?",
     "signOutFailed": "Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.",
-    "notifications": "Bildirimler"
+    "notifications": "Bildirimler",
+    "support": "Destek"
   },
   "team": {
     "title": "Ekip",
@@ -646,6 +647,42 @@
     "quietEnd": "Bitiş",
     "quietBoth": "Başlangıç ve bitişi birlikte girin.",
     "offline": "Profil yalnızca internet bağlantısı varken düzenlenebilir.",
-    "failed": "Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin."
+    "failed": "Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "logins": "Son girişler",
+    "thisDevice": "Bu cihaz",
+    "unknownDevice": "Bilinmeyen cihaz"
+  },
+  "support": {
+    "title": "Destek",
+    "subject": "Konu",
+    "message": "Mesajınız",
+    "send": "Gönder",
+    "sent": "Talebiniz alındı. Yanıt geldiğinde burada görünür.",
+    "failed": "Gönderilemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "offline": "Destek talebi göndermek için internet bağlantısı gerekir.",
+    "mine": "Taleplerim",
+    "emptyTitle": "Henüz destek talebiniz yok",
+    "emptyText": "Bir sorun ya da öneriniz olursa yukarıdan yazabilirsiniz."
+  },
+  "supportStatus": {
+    "open": "Açık",
+    "answered": "Yanıtlandı",
+    "closed": "Kapandı"
+  },
+  "usage": {
+    "title": "Paket kullanımı",
+    "users": "Kullanıcı",
+    "properties": "Portföy",
+    "requests": "Talep"
+  },
+  "history": {
+    "title": "Geçmiş",
+    "price": "{kind}: {from} → {to}",
+    "status": "Durum: {from} → {to}",
+    "priceKinds": {
+      "sale": "Satış fiyatı",
+      "rent": "Kira",
+      "transfer": "Devir bedeli"
+    }
   }
 }
