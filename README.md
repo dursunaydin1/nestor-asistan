@@ -117,3 +117,16 @@ supabase functions deploy ai-assist
 ```
 
 Anahtar girilmeden düğmeler "Yapay zekâ henüz kurulmadı" der. Model `claude-opus-5-5`'tir; model bir isteği reddederse aynı istek otomatik olarak başka bir modelle yanıtlanır.
+
+### Belgeler (yer gösterme belgesi, yetki sözleşmesi)
+
+Müşteri sayfasındaki "Belgeler" bölümünden iki belge hazırlanır:
+
+- **Yer gösterme belgesi**: müşteriye gösterilen taşınmazlar (en çok 20) ve süre. Müşterinin eşleşmeleri önde listelenir.
+- **Taşınmaz pazarlama yetki sözleşmesi**: mal sahibinin bir taşınmazı için satış ya da kiralama yetkisi, bitiş tarihi, münhasırlık ve hizmet bedeli.
+
+Belge telefonda açılır ve karşı taraf parmağıyla ekrana imzalar. "Yazdır / PDF" düğmesi tarayıcının yazdırma penceresini açar; buradan kâğıda basılır ya da PDF olarak kaydedilir. Belgeler internet yokken de hazırlanıp imzalanır ve bağlantı gelince eşitlenir. İmzalanan belge kilitlenir: içeriği ve imzası sunucuda da değiştirilemez. Her belge paketteki aylık belge sınırından (`plans.limits.forms_per_month`) düşer. Müşteri anonimleştirilirse ona ait belgeler silinir.
+
+Belgenin başlığındaki işletme bilgileri (ticari unvan, yetki belgesi numarası, telefon, adres) yönetici tarafından "Daha fazla → Ekip → Ofis bilgileri" bölümünden girilir.
+
+> **Önemli:** Belge metinleri taslaktır. Taşınmaz Ticareti Hakkında Yönetmelik ve güncel mevzuata uygunluğu kullanılmadan önce bir avukata kontrol ettirilmelidir. Maddeler `apps/web/src/features/documents/templates.ts` dosyasındadır.

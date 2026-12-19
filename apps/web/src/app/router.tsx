@@ -93,6 +93,14 @@ export const router = createBrowserRouter([
             lazy: screens.contactNote,
           },
           {
+            path: paths.documentNew,
+            lazy: screens.documentForm,
+          },
+          {
+            path: '/belgeler/:id',
+            lazy: screens.documentDetail,
+          },
+          {
             path: paths.more,
             lazy: screens.more,
           },

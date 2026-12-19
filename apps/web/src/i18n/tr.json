@@ -209,7 +209,8 @@
       "requests": "Talep",
       "request_regions": "Talep bölgesi",
       "request_interests": "İlgilenilen mülk",
-      "matches": "Eşleşme"
+      "matches": "Eşleşme",
+      "documents": "Belge"
     }
   },
   "more": {
@@ -762,5 +763,54 @@
       "refused": "Bu bilgilerle bir metin oluşturulamadı. Bilgileri tamamlayıp tekrar deneyin.",
       "failed": "Metin oluşturulamadı. Biraz sonra tekrar deneyin; hakkınızdan düşülmedi."
     }
+  },
+  "documentKinds": {
+    "viewing": "Yer gösterme belgesi",
+    "authorization": "Yetki sözleşmesi"
+  },
+  "documents": {
+    "title": "Belgeler",
+    "newViewing": "Yer gösterme belgesi",
+    "newAuthorization": "Yetki sözleşmesi",
+    "pickProperties": "Gösterilen portföyler",
+    "pickProperty": "Sözleşmeye konu portföy",
+    "noProperties": "Uygun portföy bulunamadı.",
+    "matched": "Eşleşme",
+    "owned": "Malik",
+    "idNo": "T.C. kimlik no (isteğe bağlı)",
+    "idNoHint": "Belgede görünür; yalnızca belgeyle birlikte saklanır.",
+    "transaction": "İşlem",
+    "price": "İstenen bedel",
+    "validUntil": "Yetki bitiş tarihi",
+    "exclusive": "Yetki türü",
+    "exclusiveNo": "Münhasır değil",
+    "exclusiveYes": "Münhasır (yalnızca bu ofis)",
+    "validity": "Geçerlilik süresi (ay)",
+    "fee": "Hizmet bedeli",
+    "create": "Belgeyi oluştur",
+    "noLicense": "Ofisin yasal adı ve yetki belgesi numarası girilmemiş. Yönetici \"Daha fazla → Ekip\" sayfasından ekleyebilir.",
+    "signHere": "Bu alana parmağınızla imza atın",
+    "signed": "İmza alındı",
+    "signTitle": "imzası",
+    "signNotice": "İmzalanan belge değiştirilemez. Belgeyi imzadan önce birlikte okuyun.",
+    "saveSignature": "İmzayı kaydet",
+    "signedBadge": "İmzalı",
+    "unsigned": "İmza bekliyor",
+    "print": "Yazdır / PDF olarak kaydet",
+    "errors": {
+      "noProperty": "En az bir portföy seçin.",
+      "idNo": "T.C. kimlik numarası geçerli değil.",
+      "fee": "Hizmet bedelini yazın.",
+      "validity": "Geçerlilik süresi 1 ile 36 ay arasında olmalı.",
+      "validUntil": "Bitiş tarihi bugünden sonra olmalı."
+    }
+  },
+  "office": {
+    "title": "Ofis bilgileri",
+    "hint": "Belgelerin başında görünür.",
+    "legalName": "Yasal unvan",
+    "licenseNo": "Taşınmaz ticareti yetki belgesi no",
+    "phone": "Ofis telefonu",
+    "address": "Ofis adresi"
   }
 }

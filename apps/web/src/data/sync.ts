@@ -24,7 +24,16 @@ export type Profile = {
   is_active: boolean;
   permission_version: number;
 };
-export type Office = { id: string; name: string; plan_id: string; status: string };
+export type Office = {
+  id: string;
+  name: string;
+  plan_id: string;
+  status: string;
+  // Printed on documents
+  legal_name?: string | null;
+  license_no?: string | null;
+  contact?: { phone?: string; address?: string } | null;
+};
 
 export type SyncReport = {
   at: string;
@@ -83,7 +92,7 @@ async function refreshProfile(userId: string, gen: number): Promise<Profile | nu
 
   const office = await supabase
     .from('organizations')
-    .select('id, name, plan_id, status')
+    .select('id, name, plan_id, status, legal_name, license_no, contact')
     .eq('id', profile.org_id)
     .abortSignal(timeout())
     .maybeSingle();
