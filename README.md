@@ -30,4 +30,42 @@ Hangi değişiklikte hangi testin çalıştırılacağı: [TESTING.md](TESTING.m
 
 ## Kurulum
 
-M0 tamamlanınca eklenecek (Node LTS, pnpm, Supabase CLI).
+Gerekenler: Node 24, pnpm 9, Docker ve Supabase CLI (`pnpm exec supabase`).
+
+```sh
+pnpm install
+pnpm exec supabase start
+pnpm dev
+```
+
+## Canlıya alma
+
+```sh
+supabase link --project-ref <proje>
+supabase db push
+supabase functions deploy public-photos
+supabase functions deploy deliver-email
+```
+
+İl / ilçe / mahalle verisi `db push` ile gelir (kaynak: [scripts/import-regions](scripts/import-regions/README.md)).
+
+### E-posta bildirimleri (Resend)
+
+Kullanıcı profilinde e-postayı açınca eşleşme ve uyarılar e-postayla da gider; sessiz saatlerde sabahı bekler. Veritabanı her dakika zamanı gelen e-posta var mı bakar, varsa `deliver-email` fonksiyonunu çağırır; fonksiyon Resend ile gönderir. Bir e-posta en çok 5 kez denenir, iki günden eski bildirimler gönderilmez, uygulamada okunan bildirim e-postayla gitmez. E-postalarda müşteri adı ve telefon yer almaz.
+
+1. [resend.com](https://resend.com) hesabı açın, gönderen alan adınızı doğrulayın (Domains) ve bir API anahtarı oluşturun.
+2. Fonksiyonun gizli değerlerini girin (anahtarlar depoya ve sohbete yazılmaz):
+
+   ```sh
+   TOKEN=$(openssl rand -hex 32)
+   supabase secrets set RESEND_API_KEY=re_... EMAIL_FROM="Nestor Asistan <bildirim@alanadiniz.com>" APP_URL=https://uygulama-adresiniz EMAIL_DELIVERY_TOKEN=$TOKEN
+   ```
+
+3. Aynı belirteci ve proje adresini veritabanına (Vault) kaydedin. Supabase panelinde SQL Editor'da, `<...>` yerine değerleri yazarak çalıştırın:
+
+   ```sql
+   select vault.create_secret('https://<proje>.supabase.co', 'project_url');
+   select vault.create_secret('<TOKEN değeri>', 'email_delivery_token');
+   ```
+
+Bu iki değer girilene kadar zamanlanmış iş hiçbir şey yapmaz. Gönderim sonucu `notifications` tablosundaki `email_sent_at` ve `email_error` sütunlarında görünür.
