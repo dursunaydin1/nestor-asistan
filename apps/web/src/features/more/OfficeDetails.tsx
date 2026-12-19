@@ -2,6 +2,7 @@
 // Admins only, online only (organisation settings are a server decision).
 import { useState, type FormEvent } from 'react';
 import { Button, Card, Notice, TextInput } from '../../components/ui.tsx';
+import { setMeta } from '../../data/db.ts';
 import { supabase } from '../../data/supabase.ts';
 import { syncNow, type Office } from '../../data/sync.ts';
 import { t } from '../../i18n/index.ts';
@@ -18,16 +19,22 @@ export function OfficeDetails({ office }: { office: Office }) {
     if (state === 'saving') return;
     setState('saving');
     const contact = { ...(office.contact ?? {}), phone: phone.trim(), address: address.trim() };
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('organizations')
       .update({
         legal_name: legalName.trim() || null,
         license_no: licenseNo.trim() || null,
         contact,
       })
-      .eq('id', office.id);
-    setState(error ? 'failed' : 'saved');
-    if (!error) void syncNow();
+      .eq('id', office.id)
+      .select('id, name, plan_id, status, legal_name, license_no, contact');
+    // No row back: the update was refused (no longer an admin, office read-only)
+    const saved = data?.[0];
+    if (error || !saved) return setState('failed');
+    // New documents read the cached office: update it now rather than after the next sync
+    await setMeta('office', saved);
+    setState('saved');
+    void syncNow();
   }
 
   return (

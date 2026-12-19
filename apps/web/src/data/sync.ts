@@ -194,6 +194,33 @@ async function push(gen: number): Promise<number> {
   return pushed;
 }
 
+// The server deletes an anonymised person's documents outright, so no change reaches the pull:
+// drop the local copies and any of their queued writes here (FR-PER-06)
+async function forgetAnonymizedDocuments(gen: number): Promise<void> {
+  await db.transaction('rw', db.persons, db.documents, db.outbox, async () => {
+    check(gen);
+    const gone = new Set(
+      (await db.persons.filter((person) => Boolean(person.anonymized_at)).toArray()).map(
+        (person) => person.id,
+      ),
+    );
+    if (gone.size === 0) return;
+    const ids = (
+      await db.documents
+        .where('person_id')
+        .anyOf([...gone])
+        .toArray()
+    ).map((doc) => doc.id);
+    if (ids.length === 0) return;
+    await db.documents.bulkDelete(ids);
+    await db.outbox
+      .where('table')
+      .equals('documents')
+      .filter((entry) => ids.includes(entry.rowId))
+      .delete();
+  });
+}
+
 async function pullTable(name: SyncedTable, gen: number): Promise<number> {
   const cursorKey = `cursor:${name}`;
   let cursor = await getMeta<string>(cursorKey);
@@ -340,6 +367,7 @@ export function syncNow(): Promise<SyncReport> {
           const pushed = await push(gen);
           let pulled = 0;
           for (const name of syncedTables) pulled += await pullTable(name, gen);
+          await forgetAnonymizedDocuments(gen);
           await pullMembers(gen);
           await pullRegions(gen);
           result = report('ok', pushed, pulled);

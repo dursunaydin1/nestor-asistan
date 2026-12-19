@@ -29,8 +29,11 @@ export function DocumentPage() {
   async function sign() {
     if (!signature || saving) return;
     setSaving(true);
-    await updateRow('documents', id, { signature, signed_at: new Date().toISOString() });
-    setSaving(false);
+    try {
+      await updateRow('documents', id, { signature, signed_at: new Date().toISOString() });
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function remove() {
