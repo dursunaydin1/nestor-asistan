@@ -33,6 +33,12 @@ export const screens = {
   contactNote: async () => ({
     Component: (await import('../features/persons/ContactNotePage.tsx')).ContactNotePage,
   }),
+  documentForm: async () => ({
+    Component: (await import('../features/documents/DocumentFormPage.tsx')).DocumentFormPage,
+  }),
+  documentDetail: async () => ({
+    Component: (await import('../features/documents/DocumentPage.tsx')).DocumentPage,
+  }),
   more: async () => ({ Component: (await import('../features/more/MorePage.tsx')).MorePage }),
   team: async () => ({ Component: (await import('../features/more/TeamPage.tsx')).TeamPage }),
   sync: async () => ({ Component: (await import('../features/more/SyncPage.tsx')).SyncPage }),

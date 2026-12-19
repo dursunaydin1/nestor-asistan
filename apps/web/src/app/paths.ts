@@ -8,6 +8,7 @@ export const paths = {
   personNew: '/musteriler/yeni',
   requestNew: '/talepler/yeni',
   noteNew: '/gorusme/yeni',
+  documentNew: '/belgeler/yeni',
   more: '/daha-fazla',
   team: '/daha-fazla/ekip',
   sync: '/daha-fazla/senkron',
@@ -31,4 +32,7 @@ export const to = {
   requestEdit: (id: string) => `/talepler/${id}/duzenle`,
   requestFor: (personId: string) => `/talepler/yeni?kisi=${personId}`,
   noteFor: (personId: string) => `/gorusme/yeni?kisi=${personId}`,
+  document: (id: string) => `/belgeler/${id}`,
+  documentFor: (personId: string, kind: 'viewing' | 'authorization') =>
+    `/belgeler/yeni?kisi=${personId}&tur=${kind}`,
 };

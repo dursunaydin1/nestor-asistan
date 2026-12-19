@@ -11,7 +11,7 @@ import {
   type ReminderKind,
 } from '@app/shared';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { MessageCircle, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
+import { FileSignature, MessageCircle, Pencil, Phone, Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { to } from '../../app/paths.ts';
@@ -142,6 +142,7 @@ export function PersonDetailPage() {
 
       <PersonRequests person={person} />
       <ContactLogSection person={person} />
+      <DocumentsSection personId={id} />
       <RemindersSection personId={id} ownerId={person.owner_id} />
 
       <div className="px-4 pt-8">
@@ -199,6 +200,54 @@ function PersonRequests({ person }: { person: Person }) {
               <span className="mt-1 block text-sm text-slate-600">
                 {request.budget_max ? `≤ ${formatMoney(request.budget_max)}` : ''}
                 {request.rooms?.length ? ` · ${request.rooms.join(', ')}` : ''}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function DocumentsSection({ personId }: { personId: string }) {
+  const documents = useLiveQuery(
+    async () =>
+      (await db.documents.where('person_id').equals(personId).toArray())
+        .filter((document) => !document.deleted_at)
+        .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '')),
+    [personId],
+  );
+  return (
+    <Section title={t('documents.title')}>
+      <div className="grid grid-cols-2 gap-2">
+        <Link
+          to={to.documentFor(personId, 'viewing')}
+          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-center text-sm font-semibold text-brand-900"
+        >
+          <FileSignature className="size-5 shrink-0" aria-hidden="true" />
+          {t('documents.newViewing')}
+        </Link>
+        <Link
+          to={to.documentFor(personId, 'authorization')}
+          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 text-center text-sm font-semibold text-brand-900"
+        >
+          <FileSignature className="size-5 shrink-0" aria-hidden="true" />
+          {t('documents.newAuthorization')}
+        </Link>
+      </div>
+      <ul className="space-y-2">
+        {(documents ?? []).map((document) => (
+          <li key={document.id}>
+            <Link
+              to={to.document(document.id)}
+              className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-sm"
+            >
+              <span className="font-semibold text-brand-900">
+                {label('documentKinds', document.kind)}
+              </span>
+              <span className="text-slate-600">
+                {formatDate(document.created_at)} ·{' '}
+                {document.signed_at ? t('documents.signedBadge') : t('documents.unsigned')}
               </span>
             </Link>
           </li>

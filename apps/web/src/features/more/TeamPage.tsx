@@ -10,6 +10,7 @@ import { syncNow } from '../../data/sync.ts';
 import { formatDate, label, t } from '../../i18n/index.ts';
 import { PageTop, Section } from '../shared/PageTop.tsx';
 import { useMembers } from '../shared/useMembers.ts';
+import { OfficeDetails } from './OfficeDetails.tsx';
 import { UsageCard } from './UsageCard.tsx';
 
 type Invitation = { id: string; email: string; role: UserRole; expires_at: string };
@@ -78,6 +79,9 @@ export function TeamPage() {
       {isAdmin && office && (
         <div className="px-4 pb-4">
           <UsageCard planId={office.plan_id} />
+          <div className="pt-3">
+            <OfficeDetails office={office} />
+          </div>
         </div>
       )}
       {error && (

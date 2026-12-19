@@ -62,6 +62,17 @@ export type Match = Synced & {
   status: string;
   invalid_at: string | null;
 };
+// A filled document (see documents.ts); content is the snapshot that is printed and signed
+export type DocumentKind = 'viewing' | 'authorization';
+export type Doc = Synced & {
+  owner_id?: string;
+  kind: DocumentKind;
+  person_id: string;
+  property_ids: string[];
+  content: Record<string, unknown>;
+  signature: string | null;
+  signed_at: string | null;
+};
 export type Member = { id: string; name: string; role: 'admin' | 'staff'; is_active: boolean };
 export type Province = { id: number; name: string; name_normalized: string };
 export type District = Province & { province_id: number };
@@ -78,6 +89,7 @@ export const syncedTables = [
   'request_regions',
   'request_interests',
   'matches',
+  'documents',
 ] as const;
 export type SyncedTable = (typeof syncedTables)[number];
 
@@ -113,6 +125,7 @@ class NestorDb extends Dexie {
   request_regions!: EntityTable<RequestRegion, 'id'>;
   request_interests!: EntityTable<RequestInterest, 'id'>;
   matches!: EntityTable<Match, 'id'>;
+  documents!: EntityTable<Doc, 'id'>;
   members!: EntityTable<Member, 'id'>;
   provinces!: EntityTable<Province, 'id'>;
   districts!: EntityTable<District, 'id'>;
@@ -140,6 +153,8 @@ class NestorDb extends Dexie {
       outbox: '++seq, table, [table+rowId], status',
       meta: 'key',
     });
+    // Documents (yer gösterme, yetki sözleşmesi)
+    this.version(2).stores({ documents: 'id, person_id, kind, updated_at' });
   }
 }
 
