@@ -30,8 +30,9 @@ export type DeliveryResult = {
 
 type Fetch = typeof fetch;
 
-// The database waits 30 s for the call; each request gets 10 s (body included) and no new mail
-// starts after 20 s. Mails not started by then go back to the queue without losing an attempt.
+// The database waits 60 s for the call; each request gets 10 s (body included) and no new mail
+// starts after 20 s, so even the last send plus its finish and the release (50 s) end in time.
+// Mails not started by then go back to the queue without losing an attempt.
 const requestMs = 10_000;
 const budgetMs = 20_000;
 

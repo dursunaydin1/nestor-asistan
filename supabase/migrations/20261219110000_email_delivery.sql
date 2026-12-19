@@ -151,7 +151,8 @@ begin
     url := rtrim(url, '/') || '/functions/v1/deliver-email',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-delivery-token', token),
     body := '{}'::jsonb,
-    timeout_milliseconds := 30000
+    -- Budget 20 s + one send, finish and release of 10 s each stays under this
+    timeout_milliseconds := 60000
   );
   return true;
 end;
