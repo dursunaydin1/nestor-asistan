@@ -42,6 +42,7 @@ function propertyName(property: Property): string {
 async function documentProperty(
   property: Property,
   withRegistry: boolean,
+  deal?: 'sale' | 'rent',
 ): Promise<DocumentProperty> {
   const details = property.details as Record<string, unknown>;
   const registry =
@@ -61,8 +62,18 @@ async function documentProperty(
     region: await regionLabel(property),
     address: property.address || null,
     registry,
-    price: mainPrice(property) === '—' ? null : mainPrice(property),
+    price: dealPrice(property, deal),
   };
+}
+
+// An authorisation prints the price of the deal it covers; a viewing record the main price
+function dealPrice(property: Property, deal?: 'sale' | 'rent'): string | null {
+  if (deal) {
+    const amount = deal === 'rent' ? property.price_rent : property.price_sale;
+    return amount ? formatMoney(amount) : null;
+  }
+  const main = mainPrice(property);
+  return main === '—' ? null : main;
 }
 
 export function DocumentFormPage() {
@@ -166,10 +177,24 @@ function DocumentForm({ kind, personId }: { kind: DocumentKind; personId: string
     if (kind === 'authorization' && validUntil <= todayIso()) {
       return setError(t('documents.errors.validUntil'));
     }
+    // A picked property may have gone meanwhile (deleted, sold on another device)
+    const properties = (choices?.all ?? []).filter((p) => picked.includes(p.id));
+    if (properties.length !== picked.length) {
+      setPicked(properties.map((p) => p.id));
+      return setError(t('documents.errors.noProperty'));
+    }
+    const property = properties[0];
     setError('');
     setSaving(true);
-    const properties = (choices?.all ?? []).filter((p) => picked.includes(p.id));
-    const property = properties[0];
+    try {
+      await create(properties, property, months);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function create(properties: Property[], property: Property | undefined, months: number) {
+    if (!person) return;
     const content = buildDocument({
       kind,
       date: new Date().toISOString(),
@@ -181,7 +206,11 @@ function DocumentForm({ kind, personId }: { kind: DocumentKind; personId: string
         idNo,
       },
       properties: await Promise.all(
-        properties.map((p) => documentProperty(p, kind === 'authorization')),
+        properties.map((p) =>
+          kind === 'authorization'
+            ? documentProperty(p, true, transaction)
+            : documentProperty(p, false),
+        ),
       ),
       viewing: { fee: fee.trim(), validityMonths: months },
       authorization: {

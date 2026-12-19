@@ -2,7 +2,7 @@
 -- monthly allowance, removed with an anonymised person. All data is synthetic and rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(14);
 
 insert into public.plans (id, limits) values ('doc_test', '{"forms_per_month": 2}');
 insert into auth.users (id, email) values
@@ -52,10 +52,16 @@ select throws_ok($$ insert into public.documents (kind, person_id, property_ids,
           array['dd0000f1-0000-0000-0000-000000000000']::uuid[], '{}', 'data:image/png;base64,AA') $$,
   '23514', null, 'a signature needs its time');
 
--- Monthly allowance of 2: the deleted one still counts
-select lives_ok($$ insert into public.documents (kind, person_id, property_ids, content)
-  values ('viewing', 'dc0000a1-0000-0000-0000-000000000000',
+-- Monthly allowance of 2: the deleted one still counts, a retried insert does not
+select set_config('request.headers', '{"x-op-id":"dd0000e1-0000-0000-0000-000000000000"}', true);
+select lives_ok($$ insert into public.documents (id, kind, person_id, property_ids, content)
+  values ('dd000002-0000-0000-0000-000000000000', 'viewing', 'dc0000a1-0000-0000-0000-000000000000',
           array['dd0000f1-0000-0000-0000-000000000000']::uuid[], '{}') $$, 'the second this month');
+select lives_ok($$ insert into public.documents (id, kind, person_id, property_ids, content)
+  values ('dd000002-0000-0000-0000-000000000000', 'viewing', 'dc0000a1-0000-0000-0000-000000000000',
+          array['dd0000f1-0000-0000-0000-000000000000']::uuid[], '{}') $$,
+  'its retry is skipped without counting');
+select set_config('request.headers', '', true);
 select throws_ok($$ insert into public.documents (kind, person_id, property_ids, content)
   values ('viewing', 'dc0000a1-0000-0000-0000-000000000000',
           array['dd0000f1-0000-0000-0000-000000000000']::uuid[], '{}') $$,
