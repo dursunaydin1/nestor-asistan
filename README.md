@@ -35,6 +35,16 @@ Gerekenler: Node 24, pnpm 9, Docker ve Supabase CLI (`pnpm exec supabase`).
 ```sh
 pnpm install
 pnpm exec supabase start
+```
+
+`supabase status` çıktısındaki API adresini ve yayınlanabilir anahtarı `apps/web/.env.local` dosyasına yazın, sonra uygulamayı başlatın:
+
+```sh
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+```
+
+```sh
 pnpm dev
 ```
 

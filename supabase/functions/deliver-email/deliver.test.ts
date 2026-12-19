@@ -60,7 +60,7 @@ describe('deliver', () => {
 
     const result = await deliver(env, fetchFn as typeof fetch);
 
-    expect(result).toEqual({ claimed: 2, sent: 1, failed: 1 });
+    expect(result).toEqual({ claimed: 2, sent: 1, failed: 1, released: 0, unrecorded: 0 });
     const resendCall = fetchFn.mock.calls.find(([url]) => String(url).includes('resend'));
     expect((resendCall?.[1]?.headers as Record<string, string>)['Idempotency-Key']).toBe(
       `notification-${row.id}`,
@@ -78,7 +78,54 @@ describe('deliver', () => {
       if (target.endsWith('/rpc/finish_email')) return new Response(null, { status: 204 });
       throw new TypeError('network down');
     });
-    expect(await deliver(env, fetchFn as typeof fetch)).toEqual({ claimed: 1, sent: 0, failed: 1 });
+    expect(await deliver(env, fetchFn as typeof fetch)).toEqual({
+      claimed: 1,
+      sent: 0,
+      failed: 1,
+      released: 0,
+      unrecorded: 0,
+    });
+  });
+
+  it('keeps sending when one result cannot be recorded', async () => {
+    const second = { ...row, id: '22222222-2222-2222-2222-222222222222' };
+    let finishes = 0;
+    const fetchFn = vi.fn(async (url: string | URL | Request) => {
+      const target = String(url);
+      if (target.endsWith('/rpc/claim_due_emails')) return Response.json([row, second]);
+      if (target.endsWith('/rpc/finish_email')) {
+        finishes++;
+        return new Response(null, { status: finishes === 1 ? 500 : 204 });
+      }
+      return Response.json({ id: 'sent' });
+    });
+    expect(await deliver(env, fetchFn as typeof fetch)).toEqual({
+      claimed: 2,
+      sent: 2,
+      failed: 0,
+      released: 0,
+      unrecorded: 1,
+    });
+  });
+
+  it('gives back the mails it has no time left for', async () => {
+    const rows = [1, 2, 3].map((n) => ({ ...row, id: `${n}`.repeat(8) }));
+    const released: unknown[] = [];
+    let clock = 0;
+    const fetchFn = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const target = String(url);
+      if (target.endsWith('/rpc/claim_due_emails')) return Response.json(rows);
+      if (target.endsWith('/rpc/release_emails')) {
+        released.push(JSON.parse(String(init?.body)));
+        return new Response(null, { status: 204 });
+      }
+      if (target.endsWith('/rpc/finish_email')) return new Response(null, { status: 204 });
+      clock += 15_000; // each send is slow
+      return Response.json({ id: 'sent' });
+    });
+    const result = await deliver(env, fetchFn as typeof fetch, () => clock);
+    expect(result).toMatchObject({ claimed: 3, sent: 2, released: 1 });
+    expect(released).toEqual([{ p_ids: ['33333333'] }]);
   });
 
   it('stops when the queue cannot be read', async () => {

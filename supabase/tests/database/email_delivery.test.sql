@@ -1,7 +1,7 @@
 -- FR-NOTIF-02: the e-mail queue the deliver-email function drains. Synthetic, rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(13);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('e1000000-0000-0000-0000-000000000000', 'e1@example.test'),
@@ -101,6 +101,43 @@ select is(
   0, 'a mail is given up after five attempts'
 );
 reset role;
+
+-- ---------------------------------------------------------------- current choices count
+update public.notifications set email_attempts = 0, email_sent_at = null, email_error = null
+  where id = 'ee000001-0000-0000-0000-000000000000';
+update public.profiles set notification_prefs = '{"email": false}'
+  where id = 'e1000000-0000-0000-0000-000000000000';
+set local role service_role;
+select is((select count(*)::int from public.claim_due_emails() where id::text like 'ee%'), 0,
+  'turning e-mail off stops a mail that was still waiting');
+reset role;
+update public.profiles set notification_prefs = '{"email": true, "muted": ["match"]}'
+  where id = 'e1000000-0000-0000-0000-000000000000';
+set local role service_role;
+select is((select count(*)::int from public.claim_due_emails() where id::text like 'ee%'), 0,
+  'muting the kind stops it too');
+reset role;
+-- Quiet right now (a window around the current Turkey time)
+update public.profiles set notification_prefs = '{"email": true}',
+  quiet_start = ((now() at time zone 'Europe/Istanbul') - interval '1 hour')::time,
+  quiet_end = ((now() at time zone 'Europe/Istanbul') + interval '1 hour')::time
+  where id = 'e1000000-0000-0000-0000-000000000000';
+set local role service_role;
+select is((select count(*)::int from public.claim_due_emails() where id::text like 'ee%'), 0,
+  'nothing goes out inside the recipient''s quiet hours');
+reset role;
+update public.profiles set quiet_start = null, quiet_end = null
+  where id = 'e1000000-0000-0000-0000-000000000000';
+
+-- A claimed mail the function had no time for goes back without losing its attempt
+set local role service_role;
+select public.release_emails(array(select id from public.claim_due_emails() where id::text like 'ee%'));
+reset role;
+select ok(
+  (select email_attempts = 0 and email_next_at is null
+   from public.notifications where id = 'ee000001-0000-0000-0000-000000000000'),
+  'a released mail is due again with its attempt given back'
+);
 
 -- ---------------------------------------------------------------- the cron job
 select is(app.kick_email_delivery(), false, 'without Vault settings the job does nothing');

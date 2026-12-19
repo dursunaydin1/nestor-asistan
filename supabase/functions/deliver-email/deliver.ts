@@ -20,9 +20,20 @@ export type DeliveryEnv = {
   resendUrl?: string;
 };
 
-export type DeliveryResult = { claimed: number; sent: number; failed: number };
+export type DeliveryResult = {
+  claimed: number;
+  sent: number;
+  failed: number;
+  released: number;
+  unrecorded: number;
+};
 
 type Fetch = typeof fetch;
+
+// The database waits 30 s for the call; each request gets 10 s (body included) and no new mail
+// starts after 20 s. Mails not started by then go back to the queue without losing an attempt.
+const requestMs = 10_000;
+const budgetMs = 20_000;
 
 const escapeHtml = (value: string) =>
   value
@@ -80,40 +91,76 @@ async function rpc(env: DeliveryEnv, fetchFn: Fetch, name: string, body: unknown
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(requestMs),
   });
   if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
   return response;
 }
 
-export async function deliver(env: DeliveryEnv, fetchFn: Fetch = fetch): Promise<DeliveryResult> {
-  const claimed = (await (
-    await rpc(env, fetchFn, 'claim_due_emails', { p_limit: 50 })
-  ).json()) as DueEmail[];
-  const result: DeliveryResult = { claimed: claimed.length, sent: 0, failed: 0 };
+async function send(env: DeliveryEnv, fetchFn: Fetch, row: DueEmail): Promise<string | null> {
+  const mail = renderEmail(row, env.appUrl);
+  try {
+    const response = await fetchFn(env.resendUrl ?? 'https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.resendKey}`,
+        'Content-Type': 'application/json',
+        // A retry after a lost answer must not send the same mail twice
+        'Idempotency-Key': `notification-${row.id}`,
+      },
+      body: JSON.stringify({ from: env.from, to: [row.to_email], ...mail }),
+      // Covers reading the error body as well
+      signal: AbortSignal.timeout(requestMs),
+    });
+    if (response.ok) return null;
+    return `Resend HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`;
+  } catch (cause) {
+    return `Resend unreachable: ${String(cause).slice(0, 300)}`;
+  }
+}
 
+export async function deliver(
+  env: DeliveryEnv,
+  fetchFn: Fetch = fetch,
+  now: () => number = Date.now,
+): Promise<DeliveryResult> {
+  const started = now();
+  const claimed = (await (
+    await rpc(env, fetchFn, 'claim_due_emails', { p_limit: 20 })
+  ).json()) as DueEmail[];
+  const result: DeliveryResult = {
+    claimed: claimed.length,
+    sent: 0,
+    failed: 0,
+    released: 0,
+    unrecorded: 0,
+  };
+
+  const untouched: string[] = [];
   for (const row of claimed) {
-    const mail = renderEmail(row, env.appUrl);
-    let error: string | null = null;
-    try {
-      const response = await fetchFn(env.resendUrl ?? 'https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${env.resendKey}`,
-          'Content-Type': 'application/json',
-          // A retry after a lost answer must not send the same mail twice
-          'Idempotency-Key': `notification-${row.id}`,
-        },
-        body: JSON.stringify({ from: env.from, to: [row.to_email], ...mail }),
-      });
-      if (!response.ok) {
-        error = `Resend HTTP ${response.status}: ${(await response.text()).slice(0, 300)}`;
-      }
-    } catch (cause) {
-      error = `Resend unreachable: ${String(cause).slice(0, 300)}`;
+    if (now() - started > budgetMs) {
+      untouched.push(row.id);
+      continue;
     }
-    await rpc(env, fetchFn, 'finish_email', { p_id: row.id, p_error: error });
+    const error = await send(env, fetchFn, row);
     if (error) result.failed++;
     else result.sent++;
+    // One result that cannot be recorded must not hold back the rest. A sent mail stays leased
+    // and its retry carries the same Idempotency-Key, so Resend does not send it again.
+    try {
+      await rpc(env, fetchFn, 'finish_email', { p_id: row.id, p_error: error });
+    } catch {
+      result.unrecorded++;
+    }
+  }
+
+  if (untouched.length > 0) {
+    try {
+      await rpc(env, fetchFn, 'release_emails', { p_ids: untouched });
+      result.released = untouched.length;
+    } catch {
+      result.unrecorded += untouched.length;
+    }
   }
   return result;
 }

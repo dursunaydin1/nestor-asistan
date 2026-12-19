@@ -18,8 +18,31 @@ alter table public.notifications
 create index notifications_email_due_idx on public.notifications (send_at)
   where email_sent_at is null and 'email' = any (channels);
 
--- Five tries over about an hour; mails older than two days are not worth sending any more
-create function public.claim_due_emails(p_limit integer default 50)
+-- What is due now, by the recipient's current choices: e-mail still on, the kind not muted since,
+-- not inside their quiet hours right now, an active member with an address. Five tries over
+-- about an hour; mails older than two days are not worth sending any more.
+create function app.due_emails() returns table (id uuid, send_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select n.id, n.send_at
+  from public.notifications n
+  join public.profiles pr on pr.org_id = n.org_id and pr.id = n.user_id and pr.is_active
+  join auth.users u on u.id = n.user_id and u.email is not null
+  where 'email' = any (n.channels)
+    and 'email' = any (app.notification_channels(pr.notification_prefs, n.kind))
+    and app.notification_send_at(pr.quiet_start, pr.quiet_end, now()) <= now()
+    and n.email_sent_at is null
+    and n.read_at is null
+    and n.email_attempts < 5
+    and n.send_at <= now()
+    and n.created_at > now() - interval '2 days'
+    and (n.email_next_at is null or n.email_next_at <= now())
+$$;
+
+create function public.claim_due_emails(p_limit integer default 20)
 returns table (
   id uuid,
   kind text,
@@ -38,16 +61,12 @@ begin
   with due as (
     select n.id
     from public.notifications n
-    where 'email' = any (n.channels)
-      and n.email_sent_at is null
-      and n.read_at is null
-      and n.email_attempts < 5
-      and n.send_at <= now()
-      and n.created_at > now() - interval '2 days'
-      and (n.email_next_at is null or n.email_next_at <= now())
-    order by n.send_at
-    limit least(greatest(coalesce(p_limit, 50), 1), 100)
-    for update skip locked
+    where n.id in (
+      select d.id from app.due_emails() d
+      order by d.send_at
+      limit least(greatest(coalesce(p_limit, 20), 1), 50)
+    )
+    for update of n skip locked
   ),
   claimed as (
     update public.notifications n
@@ -55,6 +74,9 @@ begin
         email_next_at = now() + make_interval(mins => 5 * (n.email_attempts + 1))
     from due
     where n.id = due.id
+      -- Re-checked after the lock: another run may have claimed it meanwhile
+      and n.email_sent_at is null
+      and (n.email_next_at is null or n.email_next_at <= now())
     returning n.id, n.org_id, n.user_id, n.kind, n.payload
   )
   select c.id,
@@ -64,8 +86,8 @@ begin
          o.name,
          p.title
   from claimed c
-  join public.profiles pr on pr.org_id = c.org_id and pr.id = c.user_id and pr.is_active
-  join auth.users u on u.id = c.user_id and u.email is not null
+  join public.profiles pr on pr.org_id = c.org_id and pr.id = c.user_id
+  join auth.users u on u.id = c.user_id
   join public.organizations o on o.id = c.org_id
   left join public.properties p
     on p.org_id = c.org_id
@@ -73,6 +95,18 @@ begin
    and p.id = case when c.payload ->> 'property_id' ~ '^[0-9a-f-]{36}$'
                    then (c.payload ->> 'property_id')::uuid end;
 end;
+$$;
+
+-- Mails the function claimed but did not reach before its time ran out go back unharmed
+create function public.release_emails(p_ids uuid[]) returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  update public.notifications
+  set email_attempts = greatest(email_attempts - 1, 0),
+      email_next_at = null
+  where id = any (p_ids) and email_sent_at is null;
 $$;
 
 create function public.finish_email(p_id uuid, p_error text default null) returns void
@@ -88,9 +122,11 @@ as $$
 $$;
 
 -- Only the delivery function (service role) claims and finishes mails
-revoke execute on function public.claim_due_emails(integer), public.finish_email(uuid, text)
+revoke execute on function public.claim_due_emails(integer), public.finish_email(uuid, text),
+  public.release_emails(uuid[])
   from public, anon, authenticated;
-grant execute on function public.claim_due_emails(integer), public.finish_email(uuid, text)
+grant execute on function public.claim_due_emails(integer), public.finish_email(uuid, text),
+  public.release_emails(uuid[])
   to service_role;
 
 -- Calls the function only when a mail is due, so an idle minute costs one indexed query
@@ -108,16 +144,7 @@ begin
   if url is null or token is null then
     return false;
   end if;
-  if not exists (
-    select 1 from public.notifications n
-    where 'email' = any (n.channels)
-      and n.email_sent_at is null
-      and n.read_at is null
-      and n.email_attempts < 5
-      and n.send_at <= now()
-      and n.created_at > now() - interval '2 days'
-      and (n.email_next_at is null or n.email_next_at <= now())
-  ) then
+  if not exists (select 1 from app.due_emails()) then
     return false;
   end if;
   perform net.http_post(
@@ -132,7 +159,7 @@ $$;
 
 select cron.schedule('email-delivery', '* * * * *', $$select app.kick_email_delivery()$$);
 
-revoke execute on function app.kick_email_delivery() from authenticated, service_role;
+revoke execute on function app.kick_email_delivery(), app.due_emails() from authenticated, service_role;
 
 -- Platform-wide defaults grant EXECUTE on new functions to anon (see 20261113140100)
 revoke execute on all functions in schema app from public, anon;
