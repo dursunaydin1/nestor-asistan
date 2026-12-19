@@ -431,3 +431,7 @@ enabled = true
 # Public page photos (M10): called by visitors who are not signed in
 [functions.public-photos]
 verify_jwt = false
+
+# Called by the database with its own shared token (see the function), not with a user's JWT
+[functions.deliver-email]
+verify_jwt = false
