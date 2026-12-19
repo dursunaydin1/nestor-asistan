@@ -33,10 +33,10 @@ export default defineConfig({
         description: tr.app.description,
         lang: 'tr',
         dir: 'ltr',
+        id: '/',
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
         theme_color: brandColors.navy,
         background_color: brandColors.canvas,
         icons: [
