@@ -65,7 +65,12 @@ describe('deliverPushes', () => {
     const result = await deliverPushes(env, fetchFn);
     expect(result).toEqual({ claimed: 1, sent: 1, failed: 0, released: 0, unrecorded: 0, gone: 1 });
     expect(calls.finish_push).toEqual([
-      { p_id: 'n1', p_error: null, p_gone: ['https://push.example.test/old-laptop'] },
+      {
+        p_id: 'n1',
+        p_error: null,
+        p_gone: ['https://push.example.test/old-laptop'],
+        p_used: ['https://push.example.test/phone'],
+      },
     ]);
   });
 
@@ -75,7 +80,7 @@ describe('deliverPushes', () => {
       [row],
     );
     expect(await deliverPushes(env, fetchFn)).toMatchObject({ sent: 0, failed: 1, gone: 0 });
-    expect(calls.finish_push?.[0]).toMatchObject({ p_id: 'n1', p_gone: [] });
+    expect(calls.finish_push?.[0]).toMatchObject({ p_id: 'n1', p_gone: [], p_used: [] });
     expect((calls.finish_push?.[0] as { p_error: string }).p_error).toMatch(
       /^push service HTTP 503/,
     );

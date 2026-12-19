@@ -99,9 +99,14 @@ test('a user chooses how notifications reach them', async ({ page, user: _user }
   const email = page.getByLabel(tr.notificationPrefs.email);
   const matches = page.getByLabel(tr.notificationPrefs.kindNames.match);
   await expect(page.getByLabel(tr.notificationPrefs.push)).toBeChecked();
-  // This device: the test build has no VAPID key, so push is shown as not set up yet
+  // This device: the test build has no VAPID key, so push shows as not set up yet; browsers
+  // without Web Push (the iPhone emulation) say so instead
   await expect(page.getByText(tr.notificationPrefs.thisDevice)).toBeVisible();
-  await expect(page.getByText(tr.notificationPrefs.deviceState.unconfigured)).toBeVisible();
+  await expect(
+    page
+      .getByText(tr.notificationPrefs.deviceState.unconfigured)
+      .or(page.getByText(tr.notificationPrefs.deviceState.unsupported)),
+  ).toBeVisible();
   await expect(email).not.toBeChecked();
   await email.check();
   await matches.uncheck();

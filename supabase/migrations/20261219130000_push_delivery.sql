@@ -107,8 +107,14 @@ as $$
 $$;
 
 -- p_gone: endpoints the push service reported as expired (404/410); they are removed for good.
--- Sent when at least one device took it; otherwise the error stays for the retry.
-create function public.finish_push(p_id uuid, p_error text default null, p_gone text[] default '{}')
+-- p_used: endpoints that took it. Sent when at least one did; otherwise the error stays for the
+-- retry.
+create function public.finish_push(
+  p_id uuid,
+  p_error text default null,
+  p_gone text[] default '{}',
+  p_used text[] default '{}'
+)
 returns void
 language plpgsql
 security definer
@@ -126,7 +132,7 @@ begin
   where s.user_id = owner and s.org_id = org and s.endpoint = any (coalesce(p_gone, '{}'));
   update public.push_subscriptions s
   set last_used_at = now()
-  where p_error is null and s.user_id = owner and s.org_id = org;
+  where s.user_id = owner and s.org_id = org and s.endpoint = any (coalesce(p_used, '{}'));
   update public.notifications
   set push_sent_at = case when p_error is null then now() end,
       push_next_at = case when p_error is null then null else push_next_at end,
@@ -136,10 +142,10 @@ end;
 $$;
 
 revoke execute on function public.claim_due_pushes(integer), public.release_pushes(uuid[]),
-  public.finish_push(uuid, text, text[])
+  public.finish_push(uuid, text, text[], text[])
   from public, anon, authenticated;
 grant execute on function public.claim_due_pushes(integer), public.release_pushes(uuid[]),
-  public.finish_push(uuid, text, text[])
+  public.finish_push(uuid, text, text[], text[])
   to service_role;
 
 -- One helper for both delivery functions: posts only when that queue has work

@@ -81,11 +81,21 @@ export async function disablePush(): Promise<PushState> {
   return 'off';
 }
 
-// On sign-out this device must stop receiving the user's notifications; best effort
+// On sign-out this device must stop receiving the user's notifications, whatever the server
+// says: the row is removed while still signed in, and the browser subscription goes either way
+// (a dead subscription is reported gone by the push service, so the server drops the row then).
 export async function forgetPushOnThisDevice(): Promise<void> {
+  if (!supported()) return;
   try {
-    await disablePush();
+    const subscription = await (await registration())?.pushManager.getSubscription();
+    if (!subscription) return;
+    try {
+      // Reports failures in its result rather than throwing; either way the browser side goes
+      await supabase.from('push_subscriptions').delete().eq('endpoint', subscription.endpoint);
+    } finally {
+      await subscription.unsubscribe();
+    }
   } catch {
-    // The server drops the row when the push service reports it gone
+    // Best effort: sign-out goes on
   }
 }

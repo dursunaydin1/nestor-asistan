@@ -82,7 +82,8 @@ export async function deliverPushes(
       const outcome = outcomes[i];
       return outcome && !outcome.ok && outcome.gone;
     });
-    const delivered = outcomes.some((outcome) => outcome.ok);
+    const used = row.devices.filter((_, i) => outcomes[i]?.ok);
+    const delivered = used.length > 0;
     const errors = outcomes.flatMap((outcome) => (outcome.ok ? [] : [outcome.error]));
     const error = delivered ? null : (errors[0] ?? 'no devices');
     result.gone += gone.length;
@@ -93,6 +94,7 @@ export async function deliverPushes(
         p_id: row.id,
         p_error: error,
         p_gone: gone.map((device) => device.endpoint),
+        p_used: used.map((device) => device.endpoint),
       });
     } catch {
       result.unrecorded++;

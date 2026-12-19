@@ -46,7 +46,7 @@ reset role;
 -- ---------------------------------------------------------------- finish
 set local role service_role;
 select public.finish_push('ff000001-0000-0000-0000-000000000000', null,
-  array['https://push.example.test/a']);
+  array['https://push.example.test/a'], array['https://push.example.test/b']);
 reset role;
 select is(
   (select array_agg(endpoint) from public.push_subscriptions

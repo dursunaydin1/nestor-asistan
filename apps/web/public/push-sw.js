@@ -27,11 +27,16 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const path = event.notification.data && event.notification.data.url;
-  // Only paths inside the app: a payload can never send the user elsewhere
-  const target = new URL(
-    typeof path === 'string' && path.startsWith('/') ? path : '/',
-    self.location.origin,
-  );
+  // Only pages of this app: "//elsewhere" also starts with "/", so the origin is compared too
+  let target = new URL('/', self.location.origin);
+  if (typeof path === 'string') {
+    try {
+      const candidate = new URL(path, self.location.origin);
+      if (candidate.origin === self.location.origin) target = candidate;
+    } catch {
+      // Not a URL: the home page
+    }
+  }
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       for (const client of windows) {
