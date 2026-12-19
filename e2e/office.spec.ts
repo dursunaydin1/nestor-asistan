@@ -26,7 +26,7 @@ test('an admin sees plan usage and their sign-ins', async ({ page, user: _user }
 
   await page.goto('/daha-fazla/profil');
   await expect(page.getByRole('heading', { name: tr.profile.logins })).toBeVisible();
-  await expect(page.getByText(tr.profile.thisDevice)).toHaveCount(1);
+  await expect(page.getByText(tr.profile.thisDevice, { exact: true })).toHaveCount(1);
 });
 
 test('a listing shows its price and status history', async ({ page, user: _user }) => {
@@ -99,6 +99,14 @@ test('a user chooses how notifications reach them', async ({ page, user: _user }
   const email = page.getByLabel(tr.notificationPrefs.email);
   const matches = page.getByLabel(tr.notificationPrefs.kindNames.match);
   await expect(page.getByLabel(tr.notificationPrefs.push)).toBeChecked();
+  // This device: the test build has no VAPID key, so push shows as not set up yet; browsers
+  // without Web Push (the iPhone emulation) say so instead
+  await expect(page.getByText(tr.notificationPrefs.thisDevice)).toBeVisible();
+  await expect(
+    page
+      .getByText(tr.notificationPrefs.deviceState.unconfigured)
+      .or(page.getByText(tr.notificationPrefs.deviceState.unsupported)),
+  ).toBeVisible();
   await expect(email).not.toBeChecked();
   await email.check();
   await matches.uncheck();

@@ -435,3 +435,6 @@ verify_jwt = false
 # Called by the database with its own shared token (see the function), not with a user's JWT
 [functions.deliver-email]
 verify_jwt = false
+
+[functions.deliver-push]
+verify_jwt = false

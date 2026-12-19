@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { clearAll, db, getMeta } from '../data/db.ts';
 import { recordLogin } from '../data/loginHistory.ts';
+import { forgetPushOnThisDevice } from '../data/push.ts';
 import { supabase, supabaseConfigured } from '../data/supabase.ts';
 import {
   startSync,
@@ -101,6 +102,8 @@ export function useMe(): { profile: Profile; office: Office | null; email: strin
 // the session and the local data, and the error goes to the caller
 export async function signOut(): Promise<void> {
   stopSync();
+  // While still signed in: only the owner may delete the device's subscription
+  await forgetPushOnThisDevice();
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
   await clearAll();

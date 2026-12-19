@@ -724,6 +724,17 @@
       "change_request": "Düzeltme istekleri",
       "phone_conflict": "Telefon çakışmaları"
     },
-    "loadFailed": "Bildirim tercihleri yüklenemedi."
+    "loadFailed": "Bildirim tercihleri yüklenemedi.",
+    "thisDevice": "Bu cihazdaki bildirimler",
+    "deviceOn": "Bu cihazda aç",
+    "deviceOff": "Bu cihazda kapat",
+    "deviceState": {
+      "on": "Bu cihaza telefon bildirimi gelir.",
+      "off": "Bu cihaza bildirim gelmesi için açın; tarayıcı izin isteyecek.",
+      "denied": "Bildirim izni bu tarayıcıda engellenmiş. Tarayıcı ya da telefon ayarlarından bu site için bildirimlere izin verin.",
+      "unsupported": "Bu tarayıcı bildirim desteklemiyor. iPhone'da önce uygulamayı ana ekrana ekleyin, sonra oradan açın.",
+      "unconfigured": "Telefon bildirimleri henüz yapılandırılmadı."
+    },
+    "deviceFailed": "Bu cihazın bildirim ayarı değiştirilemedi. Bağlantınızı kontrol edip tekrar deneyin."
   }
 }

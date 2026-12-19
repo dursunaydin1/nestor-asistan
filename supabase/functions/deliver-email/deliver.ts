@@ -2,6 +2,8 @@
 // code runs in the edge function and in unit tests. The database decides who gets what and when
 // (claim_due_emails); this only renders and sends, then reports each result back (finish_email).
 
+import { notificationText, notificationsPath } from '../_shared/messages.ts';
+
 export type DueEmail = {
   id: string;
   kind: string;
@@ -44,32 +46,9 @@ const escapeHtml = (value: string) =>
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 
-// Mails leave our systems, so they name no client and no phone number: the app shows the rest
 export function renderEmail(row: DueEmail, appUrl: string) {
-  const property = row.property_title ?? 'Bir portföy';
-  const lines: Record<string, { subject: string; body: string }> = {
-    match: {
-      subject: 'Yeni eşleşme',
-      body: `${property}, açtığınız bir müşteri talebiyle eşleşti.`,
-    },
-    property_match: {
-      subject: 'Portföyünüz eşleşti',
-      body: `${property} portföyünüz bir müşteri talebiyle eşleşti.`,
-    },
-    change_request: {
-      subject: 'Portföy için düzeltme isteği',
-      body: `Bir ekip arkadaşınız ${property} için düzeltme istedi.`,
-    },
-    phone_conflict: {
-      subject: 'Telefon numarası çakışması',
-      body: 'Bir ekip arkadaşınız, başka bir danışmanın kayıtlı müşterisinin telefon numarasını eklemek istedi.',
-    },
-  };
-  const { subject, body } = lines[row.kind] ?? {
-    subject: 'Yeni bildirim',
-    body: 'Yeni bir bildiriminiz var.',
-  };
-  const link = `${appUrl.replace(/\/+$/, '')}/daha-fazla/bildirimler`;
+  const { title: subject, body } = notificationText(row.kind, row.property_title);
+  const link = `${appUrl.replace(/\/+$/, '')}${notificationsPath}`;
   const settings = `${appUrl.replace(/\/+$/, '')}/daha-fazla/profil`;
   const greeting = `Merhaba ${row.to_name},`;
   const footer = `${row.office_name} · Nestor Asistan. E-posta bildirimlerini profilinizden kapatabilirsiniz: ${settings}`;

@@ -2,8 +2,10 @@
 // change is saved at once. The server routes every new notification by these choices.
 import { useCallback, useEffect, useState } from 'react';
 import { Button, Card, Notice } from '../../components/ui.tsx';
+import { disablePush, enablePush, pushState, type PushState } from '../../data/push.ts';
 import { supabase } from '../../data/supabase.ts';
 import { t } from '../../i18n/index.ts';
+import { deviceName } from './ProfilePage.tsx';
 
 type Prefs = { push?: boolean; email?: boolean; muted?: string[] };
 
@@ -31,6 +33,45 @@ function Toggle({
         onChange={(event) => onChange(event.target.checked)}
       />
     </label>
+  );
+}
+
+// Push needs this device's own permission and subscription, apart from the account choice
+function ThisDevice() {
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    void pushState().then(setState);
+  }, []);
+
+  async function change(on: boolean) {
+    setBusy(true);
+    setFailed(false);
+    try {
+      setState(on ? await enablePush(deviceName(navigator.userAgent)) : await disablePush());
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!state) return null;
+  return (
+    <div className="space-y-2 py-2">
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <span className="text-sm text-slate-800">{t('notificationPrefs.thisDevice')}</span>
+        {(state === 'on' || state === 'off') && (
+          <Button variant="secondary" disabled={busy} onClick={() => void change(state === 'off')}>
+            {state === 'on' ? t('notificationPrefs.deviceOff') : t('notificationPrefs.deviceOn')}
+          </Button>
+        )}
+      </div>
+      <p className="text-sm text-slate-600">{t(`notificationPrefs.deviceState.${state}`)}</p>
+      {failed && <Notice tone="error">{t('notificationPrefs.deviceFailed')}</Notice>}
+    </div>
   );
 }
 
@@ -100,6 +141,7 @@ export function NotificationPrefs({ userId }: { userId: string }) {
           disabled={saving}
           onChange={(value) => void save({ ...prefs, push: value })}
         />
+        {push && <ThisDevice />}
         <Toggle
           label={t('notificationPrefs.email')}
           checked={email}

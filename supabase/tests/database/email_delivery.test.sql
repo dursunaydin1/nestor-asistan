@@ -140,7 +140,7 @@ select ok(
 );
 
 -- ---------------------------------------------------------------- the cron job
-select is(app.kick_email_delivery(), false, 'without Vault settings the job does nothing');
+select is(app.kick_delivery('deliver-email'), false, 'without Vault settings the job does nothing');
 select ok(
   exists (select 1 from cron.job where jobname = 'email-delivery' and schedule = '* * * * *'),
   'the job runs every minute'

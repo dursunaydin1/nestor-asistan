@@ -26,7 +26,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png', 'push-sw.js'],
       manifest: {
         name: brand.name,
         short_name: brand.name,
@@ -59,6 +59,8 @@ export default defineConfig({
           '**/*-latin-ext-wght-normal*.woff2',
         ],
         navigateFallback: '/index.html',
+        // Push and notification-click handlers (public/push-sw.js)
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

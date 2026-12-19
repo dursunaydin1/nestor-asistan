@@ -1,29 +1,16 @@
-// Called once a minute by the database (app.kick_email_delivery) when a notification e-mail is
-// due. Not for browsers: the caller must send the shared token from Vault (email_delivery_token),
-// which is also set here as the EMAIL_DELIVERY_TOKEN secret. See README "E-posta bildirimleri".
+// Called once a minute by the database (app.kick_delivery) when a notification e-mail is due.
+// Not for browsers: the caller must send the shared delivery token. See README "Bildirim gönderimi".
 //
 // No package imports: plain REST calls, so the function boots without fetching packages.
+import { deliveryAllowed } from '../_shared/token.ts';
 import { deliver } from './deliver.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-// Constant-time comparison, so the token cannot be guessed one character at a time
-function sameToken(a: string, b: string): boolean {
-  const left = new TextEncoder().encode(a);
-  const right = new TextEncoder().encode(b);
-  let diff = left.length ^ right.length;
-  for (let i = 0; i < Math.max(left.length, right.length); i++) {
-    diff |= (left[i] ?? 0) ^ (right[i] ?? 0);
-  }
-  return diff === 0;
-}
-
 Deno.serve(async (request) => {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
-
-  const token = Deno.env.get('EMAIL_DELIVERY_TOKEN') ?? '';
-  if (token.length < 32 || !sameToken(request.headers.get('x-delivery-token') ?? '', token)) {
+  if (!deliveryAllowed(request, Deno.env.get('DELIVERY_TOKEN'))) {
     return json({ error: 'forbidden' }, 403);
   }
 
