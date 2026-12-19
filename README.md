@@ -16,7 +16,7 @@ Uygulama mağazadan indirilmez; bir web uygulamasıdır (PWA) ve ana ekrana ekle
 - **iPhone / iPad (Safari):** Paylaş → "Ana Ekrana Ekle" → "Ekle". Telefon bildirimleri iPhone'da yalnızca ana ekrandan açılan uygulamada çalışır.
 - **Bilgisayar (Chrome, Edge):** karttaki düğme ya da adres çubuğundaki yükle simgesi; uygulama kendi penceresinde açılır. Safari (Mac): Dosya → "Dock'a Ekle".
 
-Güncellemeler kendiliğinden gelir; yeniden yüklemek gerekmez.
+Kurduktan sonra uygulamayı ana ekrandan açıp internet varken bir kez giriş yapın ve ilk eşitlemenin bitmesini bekleyin; internetsiz çalışma bundan sonra başlar. Güncellemeler kendiliğinden gelir; yeniden yüklemek gerekmez.
 
 ## Yığın
 

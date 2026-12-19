@@ -8,16 +8,27 @@ import { promptInstall, useInstallWay } from './install.ts';
 
 const dismissKey = 'install-card-dismissed';
 
+// Storage can be unavailable (private mode, blocked site data): the card then just shows again
+function wasDismissed(): boolean {
+  try {
+    return localStorage.getItem(dismissKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function InstallCard({ dismissible = false }: { dismissible?: boolean }) {
   const way = useInstallWay();
-  const [dismissed, setDismissed] = useState(
-    () => dismissible && localStorage.getItem(dismissKey) === '1',
-  );
+  const [dismissed, setDismissed] = useState(() => dismissible && wasDismissed());
   if (way === 'installed' || dismissed) return null;
 
   function dismiss() {
-    localStorage.setItem(dismissKey, '1');
     setDismissed(true);
+    try {
+      localStorage.setItem(dismissKey, '1');
+    } catch {
+      // Not remembered on this device; it is hidden for now
+    }
   }
 
   return (
