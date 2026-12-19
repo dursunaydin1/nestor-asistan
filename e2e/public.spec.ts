@@ -24,8 +24,8 @@ test('a shared property has a public page without the address', async ({
   await page.getByLabel(tr.property.priceSale).fill('3.750.000');
   await page.getByLabel(tr.property.title).fill('Bahçeli müstakil ev');
   await page.getByLabel(tr.property.address).fill('Gizli Sokak No: 7');
-  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
-  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'KADIKÖY' });
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İstanbul' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'Kadıköy' });
   await page.getByRole('button', { name: tr.common.save }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bahçeli müstakil ev');
   await page
@@ -46,7 +46,7 @@ test('a shared property has a public page without the address', async ({
   await guest.goto(url);
   await expect(guest.getByRole('heading', { level: 1 })).toHaveText('Bahçeli müstakil ev');
   await expect(guest.getByText('3.750.000 TL')).toBeVisible();
-  await expect(guest.getByText('KADIKÖY, İSTANBUL')).toBeVisible();
+  await expect(guest.getByText('Kadıköy, İstanbul')).toBeVisible();
   await expect(guest.getByText('Gizli Sokak')).toHaveCount(0);
   await expect(guest.getByRole('link', { name: '0532 111 22 33' })).toHaveAttribute(
     'href',
