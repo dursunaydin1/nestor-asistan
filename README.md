@@ -8,6 +8,16 @@
 
 Ürün ve planlama belgeleri bu depoda yayımlanmaz.
 
+## Telefona ve bilgisayara kurulum
+
+Uygulama mağazadan indirilmez; bir web uygulamasıdır (PWA) ve ana ekrana eklenince kendi simgesiyle, tam ekran açılır, internet yokken de çalışır. Uygulama "Bugün" ve "Daha fazla" sayfalarında kurulum kartını kendisi gösterir.
+
+- **Android (Chrome):** karttaki "Uygulamayı yükle" düğmesi ya da menü → "Uygulamayı yükle".
+- **iPhone / iPad (Safari):** Paylaş → "Ana Ekrana Ekle" → "Ekle". Telefon bildirimleri iPhone'da yalnızca ana ekrandan açılan uygulamada çalışır.
+- **Bilgisayar (Chrome, Edge):** karttaki düğme ya da adres çubuğundaki yükle simgesi; uygulama kendi penceresinde açılır. Safari (Mac): Dosya → "Dock'a Ekle".
+
+Güncellemeler kendiliğinden gelir; yeniden yüklemek gerekmez.
+
 ## Yığın
 
 Vite + React 19 + TypeScript + Tailwind (PWA) · Supabase (Postgres, Auth, Storage, RLS, Edge Functions) · Dexie (IndexedDB) · Cloudflare Pages · Resend · Vitest + Playwright

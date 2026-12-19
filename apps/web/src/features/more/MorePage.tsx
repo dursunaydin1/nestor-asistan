@@ -18,6 +18,7 @@ import { Badge, Button, Card } from '../../components/ui.tsx';
 import { db } from '../../data/db.ts';
 import { syncNow } from '../../data/sync.ts';
 import { label, t, tf } from '../../i18n/index.ts';
+import { InstallCard } from '../install/InstallCard.tsx';
 import { unreadNotifications } from './NotificationsPage.tsx';
 import { isPlatformAdmin } from './PlatformPage.tsx';
 
@@ -79,6 +80,7 @@ export function MorePage() {
             {office && <Badge>{label('plans', office.plan_id)}</Badge>}
           </p>
         </Card>
+        <InstallCard />
         <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
           {links.map(({ to, icon: Icon, text, badge }) => (
             <li key={to}>

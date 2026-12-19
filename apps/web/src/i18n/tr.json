@@ -812,5 +812,15 @@
     "licenseNo": "Taşınmaz ticareti yetki belgesi no",
     "phone": "Ofis telefonu",
     "address": "Ofis adresi"
+  },
+  "install": {
+    "title": "Uygulamayı ana ekrana ekleyin",
+    "text": "Mağazadan indirmeden, uygulama gibi tam ekran açılır; internet yokken de çalışır.",
+    "button": "Uygulamayı yükle",
+    "ios1": "Safari'de alttaki Paylaş düğmesine dokunun",
+    "ios2": "Listeden \"Ana Ekrana Ekle\"yi seçin",
+    "ios3": "\"Ekle\"ye dokunun; uygulamayı artık ana ekrandaki simgesinden açın.",
+    "manual": "Tarayıcı menüsünden \"Uygulamayı yükle\" ya da \"Ana ekrana ekle\"yi seçin. iPhone ve iPad'de Safari ile açın.",
+    "later": "Daha sonra"
   }
 }

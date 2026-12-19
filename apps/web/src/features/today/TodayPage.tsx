@@ -7,6 +7,7 @@ import { to } from '../../app/paths.ts';
 import { useMe } from '../../app/session.tsx';
 import { EmptyState } from '../../components/EmptyState.tsx';
 import { PageHeader } from '../../components/PageHeader.tsx';
+import { InstallCard } from '../install/InstallCard.tsx';
 import { Badge } from '../../components/ui.tsx';
 import { db, type Reminder } from '../../data/db.ts';
 import { updateRow } from '../../data/write.ts';
@@ -143,6 +144,9 @@ export function TodayPage() {
       <p className="px-4 text-slate-600">
         {tf('today.greeting', { name: profile.name.split(' ')[0] ?? profile.name })}
       </p>
+      <div className="px-4 pt-3">
+        <InstallCard dismissible />
+      </div>
       {empty && (
         <EmptyState
           icon={CalendarCheck}
