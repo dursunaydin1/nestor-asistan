@@ -736,5 +736,31 @@
       "unconfigured": "Telefon bildirimleri henüz yapılandırılmadı."
     },
     "deviceFailed": "Bu cihazın bildirim ayarı değiştirilemedi. Bağlantınızı kontrol edip tekrar deneyin."
+  },
+  "ai": {
+    "title": "Yapay zekâ yardımcısı",
+    "listing": "İlan metni yaz",
+    "message": "Müşteriye mesaj taslağı",
+    "summary": "Görüşmeleri özetle",
+    "summaryTitle": "Görüşme özeti",
+    "working": "Yazılıyor…",
+    "draft": "Taslak",
+    "check": "Yapay zekâ yazdı: kullanmadan önce okuyup düzeltin.",
+    "copy": "Kopyala",
+    "copied": "Panoya kopyalandı.",
+    "copyFailed": "Kopyalanamadı; metni seçip elle kopyalayın.",
+    "again": "Yeniden yaz",
+    "applyListing": "Başlık ve açıklamaya koy",
+    "confirmReplace": "Mevcut başlık ve açıklamanın yerine bu metin konulsun mu?",
+    "remaining": "Bu ay kalan hakkınız: {n}",
+    "usage": "Yapay zekâ (bu ay, sizin)",
+    "errors": {
+      "offline": "Yapay zekâ için internet bağlantısı gerekir.",
+      "limit": "Bu ayki yapay zekâ hakkınız doldu. Ofis paketini yükselterek artırabilirsiniz.",
+      "notAllowed": "Bu hesapla yapay zekâ kullanılamıyor.",
+      "unconfigured": "Yapay zekâ henüz kurulmadı. Yöneticinize bildirin.",
+      "refused": "Bu bilgilerle bir metin oluşturulamadı. Bilgileri tamamlayıp tekrar deneyin.",
+      "failed": "Metin oluşturulamadı. Biraz sonra tekrar deneyin; hakkınızdan düşülmedi."
+    }
   }
 }

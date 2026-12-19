@@ -56,6 +56,7 @@ supabase db push
 supabase functions deploy public-photos
 supabase functions deploy deliver-email
 supabase functions deploy deliver-push
+supabase functions deploy ai-assist
 ```
 
 İl / ilçe / mahalle verisi `db push` ile gelir (kaynak: [scripts/import-regions](scripts/import-regions/README.md)).
@@ -99,3 +100,20 @@ supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=ma
 ```
 
 Kullanıcılar profilde "Bu cihazda aç" ile her cihazı ayrı açar. iPhone'da bildirim için uygulamanın önce ana ekrana eklenmesi gerekir (iOS 16.4 ve sonrası). Anahtar çifti değiştirilirse cihazların yeniden açılması gerekir.
+
+### Yapay zekâ (ilan metni, mesaj taslağı, görüşme özeti)
+
+Portföy sayfasında "İlan metni yaz", talebin eşleşmelerinde "Müşteriye mesaj taslağı", müşteri sayfasında "Görüşmeleri özetle" düğmeleri `ai-assist` fonksiyonunu çağırır; fonksiyon Claude (Anthropic) ile metni yazar. Metin yalnızca taslaktır: danışman okuyup düzeltir, kopyalar ya da (ilan metninde) başlık ve açıklamaya koyar; hiçbir şey kendiliğinden gönderilmez.
+
+Gönderilen bilgiler ekrandakilerle sınırlıdır: telefon, e-posta, açık adres, gizli şartlar (en düşük fiyat, komisyon) ve müşterinin soyadı gönderilmez. Görüşme özetinde danışmanın notları gönderildiği için müşterilere verilen aydınlatma metninde yapay zekâ hizmet sağlayıcısının (Anthropic) adı geçmelidir.
+
+Her kullanıcının aylık hakkı paketten gelir (`plans.limits.ai_requests_per_user_month`: ücretsiz 30, standart 300, pro 1000); metin oluşmazsa hak geri verilir. Kalan hak her taslağın altında, yöneticinin kendi kullanımı "Daha fazla → Ekip" sayfasındaki kullanım kartında görünür.
+
+Kurulum: [Claude Console](https://platform.claude.com)'da bir API anahtarı oluşturun ve yalnızca fonksiyona girin (anahtar depoya, tarayıcıya ve sohbete yazılmaz):
+
+```sh
+supabase secrets set ANTHROPIC_API_KEY=...
+supabase functions deploy ai-assist
+```
+
+Anahtar girilmeden düğmeler "Yapay zekâ henüz kurulmadı" der. Model `claude-opus-5-5`'tir; model bir isteği reddederse aynı istek otomatik olarak başka bir modelle yanıtlanır.

@@ -41,6 +41,7 @@ function Meter({ name, used, max }: { name: string; used: number; max: number | 
 export function UsageCard({ planId }: { planId: string }) {
   const [usage, setUsage] = useState<Usage | null>(null);
   const [limits, setLimits] = useState<Limits>({});
+  const [ai, setAi] = useState<{ used: number; cap: number | null } | null>(null);
 
   useEffect(() => {
     if (!navigator.onLine) return;
@@ -55,6 +56,10 @@ export function UsageCard({ planId }: { planId: string }) {
       .eq('id', planId)
       .maybeSingle()
       .then(({ data }) => setLimits(((data as { limits: Limits } | null)?.limits ?? {}) as Limits));
+    void supabase
+      .rpc('my_ai_usage')
+      .single()
+      .then(({ data }) => setAi((data as { used: number; cap: number | null } | null) ?? null));
   }, [planId]);
 
   if (!usage) return null;
@@ -67,6 +72,7 @@ export function UsageCard({ planId }: { planId: string }) {
       <Meter name={t('usage.users')} used={usage.user_count} max={limits.max_users} />
       <Meter name={t('usage.properties')} used={usage.property_count} max={limits.max_properties} />
       <Meter name={t('usage.requests')} used={usage.request_count} max={limits.max_requests} />
+      {ai && <Meter name={t('ai.usage')} used={ai.used} max={ai.cap ?? undefined} />}
     </Card>
   );
 }

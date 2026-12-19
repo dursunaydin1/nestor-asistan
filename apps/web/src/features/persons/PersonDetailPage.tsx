@@ -29,6 +29,8 @@ import { db, type Person } from '../../data/db.ts';
 import { deleteRow, insertRow, updateRow } from '../../data/write.ts';
 import { formatDate, formatDateTime, formatMoney, label, t } from '../../i18n/index.ts';
 import { fieldErrors, type FieldErrors } from '../shared/forms.ts';
+import { AiDraft } from '../ai/AiDraft.tsx';
+import { notesFacts } from '../ai/facts.ts';
 import { PageTop, Section } from '../shared/PageTop.tsx';
 import { StatusHistory } from './StatusHistory.tsx';
 import { useMembers } from '../shared/useMembers.ts';
@@ -139,7 +141,7 @@ export function PersonDetailPage() {
       </div>
 
       <PersonRequests person={person} />
-      <ContactLogSection personId={id} />
+      <ContactLogSection person={person} />
       <RemindersSection personId={id} ownerId={person.owner_id} />
 
       <div className="px-4 pt-8">
@@ -206,7 +208,8 @@ function PersonRequests({ person }: { person: Person }) {
   );
 }
 
-function ContactLogSection({ personId }: { personId: string }) {
+function ContactLogSection({ person }: { person: Person }) {
+  const personId = person.id;
   const [open, setOpen] = useState(false);
   const entries = useLiveQuery(
     async () =>
@@ -231,6 +234,24 @@ function ContactLogSection({ personId }: { personId: string }) {
         <p className="text-sm text-slate-600">{t('person.noContacts')}</p>
       )}
       <ul className="space-y-2">
+        {entries?.some((entry) => entry.note) && (
+          <li>
+            <AiDraft
+              kind="summary"
+              start={t('ai.summary')}
+              buildFacts={async () =>
+                notesFacts({
+                  status: person.client_status,
+                  notes: person.notes,
+                  requests: (
+                    await db.requests.where('person_id').equals(personId).toArray()
+                  ).filter((request) => !request.deleted_at),
+                  contacts: entries,
+                })
+              }
+            />
+          </li>
+        )}
         {(entries ?? []).map((entry) => (
           <li key={entry.id} className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
             <p className="flex justify-between gap-2 text-slate-600">

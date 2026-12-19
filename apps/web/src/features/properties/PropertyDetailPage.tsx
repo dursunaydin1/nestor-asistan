@@ -11,6 +11,8 @@ import { db } from '../../data/db.ts';
 import { supabase } from '../../data/supabase.ts';
 import { deleteRow, insertRow, updateRow } from '../../data/write.ts';
 import { formatDate, formatMoney, label, t, tf } from '../../i18n/index.ts';
+import { AiDraft } from '../ai/AiDraft.tsx';
+import { detailText, listingFacts } from '../ai/facts.ts';
 import { ReminderForm } from '../persons/PersonDetailPage.tsx';
 import { PageTop, Section } from '../shared/PageTop.tsx';
 import { PersonPicker } from '../shared/PersonPicker.tsx';
@@ -53,18 +55,22 @@ export function PropertyDetailPage() {
     (field) => details[field.key] !== undefined,
   );
 
-  function detailText(group: string | undefined, value: unknown): string {
-    if (value === true) return t('common.yes');
-    if (Array.isArray(value))
-      return value.map((v) => label(`options.${group}`, String(v))).join(', ');
-    if (group) return label(`options.${group}`, String(value));
-    return String(value).replace('.', ',');
-  }
-
   async function remove() {
     if (!window.confirm(t('common.confirmDelete'))) return;
     await deleteRow('properties', id);
     void navigate(-1);
+  }
+
+  // First line of the draft is the title, the rest the description
+  async function applyListing(text: string) {
+    if ((property?.title || property?.description) && !window.confirm(t('ai.confirmReplace'))) {
+      return;
+    }
+    const [first = '', ...rest] = text.split('\n');
+    await updateRow('properties', id, {
+      title: first.trim().slice(0, 200) || null,
+      description: rest.join('\n').trim().slice(0, 10000) || null,
+    });
   }
 
   return (
@@ -220,6 +226,16 @@ export function PropertyDetailPage() {
         )}
       </div>
 
+      {canEdit && property.version > 0 && (
+        <Section title={t('ai.title')}>
+          <AiDraft
+            kind="listing"
+            start={t('ai.listing')}
+            buildFacts={() => listingFacts(property, region)}
+            apply={{ label: t('ai.applyListing'), run: applyListing }}
+          />
+        </Section>
+      )}
       {property.version > 0 && <PhotosSection propertyId={id} canEdit={canEdit} />}
       {canEdit && property.version > 0 && <ChangeRequestsSection propertyId={id} />}
       {canEdit && <OwnersSection propertyId={id} />}
