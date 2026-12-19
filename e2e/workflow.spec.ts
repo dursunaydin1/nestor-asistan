@@ -65,6 +65,8 @@ test('adds a property with region and details, then finds it in Query', async ({
   await expect(page.getByText('4.000.000 TL')).toBeVisible();
   // The server assigns the office-wide number
   await expect(page.getByText('#1', { exact: true })).toBeVisible({ timeout: 15_000 });
+  // Once on the server the agent can ask for a listing text (not sent here: no model in tests)
+  await expect(page.getByRole('button', { name: tr.ai.listing })).toBeVisible();
 
   await page.goto('/sorgula');
   await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İstanbul' });
@@ -169,6 +171,7 @@ test('the server matches a new request with a listing', async ({ page, user: _us
     await expect(score).toBeVisible({ timeout: 5_000 });
   }).toPass({ timeout: 120_000, intervals: [5_000] });
   await expect(page.getByText('Kuzguncuk’ta bahçeli 2+1')).toBeVisible();
+  await expect(page.getByRole('button', { name: tr.ai.message })).toBeVisible();
 
   await page
     .getByRole('navigation', { name: tr.nav.label })

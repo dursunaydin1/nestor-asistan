@@ -4,10 +4,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { to } from '../../app/paths.ts';
+import { useMe } from '../../app/session.tsx';
 import { Badge, Button, Card } from '../../components/ui.tsx';
-import { db, type Match } from '../../data/db.ts';
+import { db, type Match, type Request } from '../../data/db.ts';
 import { deleteRow, updateRow } from '../../data/write.ts';
 import { formatMoney, label, t, tf } from '../../i18n/index.ts';
+import { AiDraft } from '../ai/AiDraft.tsx';
+import { messageFacts } from '../ai/facts.ts';
 import { PageTop, Section } from '../shared/PageTop.tsx';
 import { useRegionLabel, type RegionPath } from '../shared/regions.ts';
 import { PropertyCard } from '../properties/PropertyCard.tsx';
@@ -131,7 +134,7 @@ export function RequestDetailPage() {
         )}
         <ul className="space-y-3">
           {(matches ?? []).map((match) => (
-            <MatchItem key={match.id} match={match} />
+            <MatchItem key={match.id} match={match} request={request} customerName={person?.name} />
           ))}
         </ul>
       </Section>
@@ -150,8 +153,18 @@ export function RequestDetailPage() {
   );
 }
 
-function MatchItem({ match }: { match: Match }) {
+function MatchItem({
+  match,
+  request,
+  customerName,
+}: {
+  match: Match;
+  request: Request;
+  customerName: string | undefined;
+}) {
+  const { profile, office } = useMe();
   const property = useLiveQuery(() => db.properties.get(match.property_id), [match.property_id]);
+  const propertyRegion = useRegionLabel(property);
   return (
     <li className={match.invalid_at ? 'opacity-60' : undefined}>
       {property && <PropertyCard property={property} />}
@@ -171,6 +184,25 @@ function MatchItem({ match }: { match: Match }) {
           ))}
         </select>
       </div>
+      {property && !match.invalid_at && (
+        <div className="mt-2">
+          <AiDraft
+            kind="message"
+            compact
+            start={t('ai.message')}
+            buildFacts={() =>
+              messageFacts({
+                property,
+                propertyRegion,
+                request,
+                customerName,
+                agentName: profile.name,
+                officeName: office?.name,
+              })
+            }
+          />
+        </div>
+      )}
     </li>
   );
 }
