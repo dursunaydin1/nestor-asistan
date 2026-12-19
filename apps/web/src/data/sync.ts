@@ -263,9 +263,12 @@ async function pullMembers(gen: number): Promise<void> {
   });
 }
 
-// Provinces and districts once (about a thousand rows); neighbourhoods per district on demand
+// Provinces and districts once per dataset (about a thousand rows); neighbourhoods per district on
+// demand. A new dataset (supabase/migrations/*_regions_data.sql) bumps the key, so a device drops
+// what it cached before, sample rows included, and pulls the real list again.
+const regionsKey = 'regions:2025';
 async function pullRegions(gen: number): Promise<void> {
-  if (await getMeta<boolean>('regions:base')) return;
+  if (await getMeta<boolean>(regionsKey)) return;
   const [provinces, districts] = await Promise.all([
     supabase.from('provinces').select('id, name, name_normalized').abortSignal(timeout()),
     supabase
@@ -276,10 +279,16 @@ async function pullRegions(gen: number): Promise<void> {
   ]);
   if (provinces.error) failOrRetry(provinces.error);
   if (districts.error) failOrRetry(districts.error);
-  check(gen);
-  await db.provinces.bulkPut(provinces.data ?? []);
-  await db.districts.bulkPut(districts.data ?? []);
-  if ((provinces.data ?? []).length > 0) await setMeta('regions:base', true);
+  if ((provinces.data ?? []).length === 0) return;
+  const regionTables = [db.provinces, db.districts, db.neighborhoods, db.meta];
+  await db.transaction('rw', regionTables, async () => {
+    check(gen);
+    await Promise.all([db.provinces.clear(), db.districts.clear(), db.neighborhoods.clear()]);
+    await db.provinces.bulkPut(provinces.data ?? []);
+    await db.districts.bulkPut(districts.data ?? []);
+    await db.meta.delete('regions:base');
+    await setMeta(regionsKey, true);
+  });
 }
 
 export async function ensureNeighborhoods(districtId: number): Promise<void> {

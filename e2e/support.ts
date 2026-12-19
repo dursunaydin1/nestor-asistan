@@ -115,27 +115,6 @@ export async function makePlatformAdmin(user: TestUser): Promise<void> {
   });
 }
 
-// Sample regions (scripts/import-regions/fixtures/sample.csv), loaded once per run
-export async function seedRegions(): Promise<void> {
-  const upsert = (table: string, rows: unknown[]) =>
-    call(`/rest/v1/${table}`, {
-      method: 'POST',
-      key: serviceKey,
-      headers: { Prefer: 'resolution=merge-duplicates' },
-      body: JSON.stringify(rows),
-    });
-  await upsert('provinces', [{ id: 34, name: 'İSTANBUL', name_normalized: 'istanbul' }]);
-  await upsert('districts', [
-    { id: 1001, province_id: 34, name: 'KADIKÖY', name_normalized: 'kadıköy' },
-    { id: 1002, province_id: 34, name: 'ÜSKÜDAR', name_normalized: 'üsküdar' },
-  ]);
-  await upsert('neighborhoods', [
-    { id: 100101, district_id: 1001, name: 'Caferağa', name_normalized: 'caferağa' },
-    { id: 100102, district_id: 1001, name: 'Moda', name_normalized: 'moda' },
-    { id: 100201, district_id: 1002, name: 'Kuzguncuk', name_normalized: 'kuzguncuk' },
-  ]);
-}
-
 // A signed-in admin of a fresh office, already on the Today screen
 export const test = base.extend<{ user: TestUser }>({
   user: async ({ page }, use) => {

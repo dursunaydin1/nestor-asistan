@@ -42,9 +42,11 @@ test('adds a property with region and details, then finds it in Query', async ({
   await page.goto('/portfoy/yeni');
   await page.getByLabel(tr.property.priceSale).fill('4.250.000');
   await page.getByLabel(tr.property.title).fill('Moda’da deniz manzaralı 3+1');
-  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
-  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'KADIKÖY' });
-  await page.getByLabel(tr.property.neighborhood, { exact: true }).selectOption({ label: 'Moda' });
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İstanbul' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'Kadıköy' });
+  await page
+    .getByLabel(tr.property.neighborhood, { exact: true })
+    .selectOption({ label: 'Caferağa' });
   await page.getByLabel(tr.property.rooms).selectOption('3+1');
   await page.getByLabel(tr.property.areaGross).fill('140');
   await page.getByLabel(tr.property.areaNet).fill('150');
@@ -58,15 +60,15 @@ test('adds a property with region and details, then finds it in Query', async ({
   await page.getByRole('button', { name: tr.common.save }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Moda’da deniz manzaralı 3+1');
   await expect(page.getByText('4.250.000 TL').first()).toBeVisible();
-  await expect(page.getByText('Moda, KADIKÖY, İSTANBUL')).toBeVisible();
+  await expect(page.getByText('Caferağa, Kadıköy, İstanbul')).toBeVisible();
   await expect(page.getByText(tr.options.heating.combi)).toBeVisible();
   await expect(page.getByText('4.000.000 TL')).toBeVisible();
   // The server assigns the office-wide number
   await expect(page.getByText('#1', { exact: true })).toBeVisible({ timeout: 15_000 });
 
   await page.goto('/sorgula');
-  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
-  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'KADIKÖY' });
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İstanbul' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'Kadıköy' });
   await expect(page.getByText('Moda’da deniz manzaralı 3+1')).toBeVisible();
   await page.getByLabel(tr.query.priceMax).fill('4.000.000');
   await expect(page.getByText(tr.query.noResults)).toBeVisible();
@@ -82,10 +84,10 @@ test('records a request with regions for a customer', async ({ page, user: _user
   await page.getByRole('button', { name: tr.transactions.sale, exact: true }).click();
   await page.getByLabel(tr.request.budgetMax).fill('40.000');
   await page.getByRole('button', { name: '2+1' }).click();
-  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
-  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'ÜSKÜDAR' });
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İstanbul' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'Üsküdar' });
   await page.getByRole('button', { name: tr.request.addRegion }).click();
-  await expect(page.getByText('ÜSKÜDAR, İSTANBUL')).toBeVisible();
+  await expect(page.getByText('Üsküdar, İstanbul')).toBeVisible();
   await page.getByLabel(tr.request.maxBuildingAge).fill('10');
   await page.getByLabel(tr.request.floorMin).fill('1');
   await page.getByLabel(tr.request.floorMax).fill('5');
@@ -96,7 +98,7 @@ test('records a request with regions for a customer', async ({ page, user: _user
   const age = tr.request.maxAgeText.replace('{n}', '10');
   const floors = tr.request.floorRange.replace('{min}', '1').replace('{max}', '5');
   await expect(page.getByText(`${age} · ${floors}`)).toBeVisible();
-  await expect(page.getByText('ÜSKÜDAR, İSTANBUL')).toBeVisible();
+  await expect(page.getByText('Üsküdar, İstanbul')).toBeVisible();
   await expect(page.getByRole('link', { name: /bekliyor/ })).toBeHidden({ timeout: 15_000 });
 });
 
@@ -140,8 +142,8 @@ test('the server matches a new request with a listing', async ({ page, user: _us
   await page.getByRole('button', { name: tr.transactions.rent, exact: true }).click();
   await page.getByLabel(tr.property.priceRent).fill('35.000');
   await page.getByLabel(tr.property.title).fill('Kuzguncuk’ta bahçeli 2+1');
-  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
-  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'ÜSKÜDAR' });
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İstanbul' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'Üsküdar' });
   await page.getByLabel(tr.property.rooms).selectOption('2+1');
   await page.getByRole('button', { name: tr.common.save }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kuzguncuk’ta bahçeli 2+1');
@@ -154,8 +156,8 @@ test('the server matches a new request with a listing', async ({ page, user: _us
   await page.getByRole('button', { name: tr.transactions.sale, exact: true }).click();
   await page.getByLabel(tr.request.budgetMax).fill('40.000');
   await page.getByRole('button', { name: '2+1' }).click();
-  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İSTANBUL' });
-  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'ÜSKÜDAR' });
+  await page.getByLabel(tr.property.province, { exact: true }).selectOption({ label: 'İstanbul' });
+  await page.getByLabel(tr.property.district, { exact: true }).selectOption({ label: 'Üsküdar' });
   await page.getByRole('button', { name: tr.request.addRegion }).click();
   await page.getByRole('button', { name: tr.common.save }).click();
   await expect(page.getByRole('link', { name: /bekliyor/ })).toBeHidden({ timeout: 15_000 });

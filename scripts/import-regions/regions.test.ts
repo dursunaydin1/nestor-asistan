@@ -55,6 +55,22 @@ describe('buildRegions', () => {
 });
 
 describe('toSql', () => {
+  it('leaves the transaction to the runner and resets privileges in migration mode', () => {
+    const { regions } = buildRegions(parseCsv(`${header}\n1,A,10,B,100,C`));
+    const sql = toSql(regions, 'test.csv', { migration: true });
+    expect(sql).not.toMatch(/^(begin|commit);$/m);
+    expect(
+      sql.trim().endsWith('revoke execute on all functions in schema app from public, anon;'),
+    ).toBe(true);
+  });
+
+  it('splits large tables into chunks of a thousand rows', () => {
+    const rows = Array.from({ length: 2500 }, (_, i) => `1,A,10,B,${i + 1},M${i}`);
+    const { regions } = buildRegions(parseCsv([header, ...rows].join('\n')));
+    const sql = toSql(regions, 'test.csv');
+    expect(sql.match(/insert into public\.neighborhoods/g)).toHaveLength(3);
+  });
+
   it('escapes quotes and wraps inserts in a transaction', () => {
     const { regions } = buildRegions(parseCsv(`${header}\n1,A,10,B,100,O'Neil`));
     const sql = toSql(regions, 'test.csv');
